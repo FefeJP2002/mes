@@ -116,6 +116,23 @@
           "50"
         ]
       }
+    },
+    {
+      "ref": "pc-mxdi13zf8401m",
+      "chantier": "T26-CH0205",
+      "type": "filtre",
+      "titre": "",
+      "champs": {
+        "p1_3": "frgrgr",
+        "p1_4": "rgrgr",
+        "p1_6": "jz",
+        "p1_5": "jzjzjzjzj",
+        "p1_8": "zjzj",
+        "p1_7": "zjzjzjz"
+      },
+      "lignesAffichees": {
+        "2": 1
+      }
     }
   ]
 }
