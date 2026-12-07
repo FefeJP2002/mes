@@ -1,7 +1,7 @@
 /* MES Thermaclim – saisie des fiches de mise en service et édition des rapports PDF.
    Tout fonctionne hors ligne : données et photos dans IndexedDB, modèles PDF en cache. */
 'use strict';
-const VERSION = '1.6.0';
+const VERSION = '1.8.0';
 const DEFAULT_CHANTIERS = [
   'T26-CH0205_REPOSOIR 10 - 14B', "T26-CH0197_CLIM O'HANA", 'T26-CH0101_ARBORA B11', 'T26-CH0184_ASTERS 22',
   'T26-CH0123_SAPAY', 'T26-CH0122_MONNIAZ 121 - Jussy', 'T25-CH1209 BLANCHERIE 14-24', 'T26-CH0086_PREFAULLY 25',
@@ -184,7 +184,7 @@ function viewRapport(app) {
     }
     if (it.k === 'choice') {
       const chips = el('div', { class: 'chips' });
-      const draw = () => { chips.innerHTML = ''; for (const o of it.options) chips.append(el('button', { class: 'chip' + (r.values[o.f] ? ' on' : ''), onclick: () => { const was = r.values[o.f]; it.options.forEach(x => r.values[x.f] = false); r.values[o.f] = !was; touch(); draw(); } }, o.label)); };
+      const draw = () => { chips.innerHTML = ''; for (const o of it.options) chips.append(el('button', { class: 'chip' + (r.values[o.f] ? ' on' : '') + (r.bureau && r.bureau[o.f] ? ' bur' : ''), onclick: () => { const was = r.values[o.f]; it.options.forEach(x => r.values[x.f] = false); r.values[o.f] = !was; touch(); draw(); } }, o.label)); };
       draw(); ensure().append(el('div', { class: 'f' }, el('span', { class: 'mu' }, it.label), chips)); return;
     }
     if (it.k === 'sign') { flush(); m.append(signBlock(r, it, touch)); return; }
@@ -289,7 +289,7 @@ function ftBlock(r, touch) {
     if (!(r.fts || []).length) list.append(el('div', { class: 'mu', style: 'margin-bottom:8px' }, 'Aucune FT jointe.'));
     for (const ft of r.fts || []) list.append(el('div', { class: 'row', style: 'margin-bottom:6px' },
       el('span', { style: 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, '📄 ' + ft.name),
-      el('button', { class: 'btn sm sec', style: 'flex:0 0 auto', onclick: async () => { const b = await DB.get(ftKey(ft)); if (!b) return toast('FT pas encore téléchargée'); window.open(URL.createObjectURL(b), '_blank'); } }, 'Voir'),
+      el('button', { class: 'btn sm sec', style: 'flex:0 0 auto', onclick: async () => { const b = ft.docRef ? await getDocBlob(ft.docRef) : await DB.get(ftKey(ft)); if (!b) return toast('FT pas encore téléchargée'); window.open(URL.createObjectURL(b), '_blank'); } }, 'Voir'),
       el('button', { class: 'btn sm del', style: 'flex:0 0 auto', onclick: () => { if (!confirm('Retirer « ' + ft.name + ' » ?')) return; r.fts = r.fts.filter(x => x !== ft); if (!ft.docRef && !S.rapports.some(x => (x.fts || []).some(y => y.id === ft.id))) DB.del('ft:' + ft.id); touch(); draw(); } }, '×')));
   };
   const inp = el('input', { type: 'file', accept: 'application/pdf,.pdf', multiple: true, style: 'display:none', onchange: async () => {
@@ -485,7 +485,7 @@ async function buildPdf(r) {
     }
   }
   for (const ft of r.fts || []) {
-    const b = await DB.get(ftKey(ft)); if (!b) continue;
+    const b = ft.docRef ? await getDocBlob(ft.docRef) : await DB.get(ftKey(ft)); if (!b) { toast('FT « ' + ft.name + ' » pas téléchargée, non ajoutée', 4000); continue; }
     try { const src = await PDFLib.PDFDocument.load(await b.arrayBuffer(), { ignoreEncryption: true });
       const pp = await doc.copyPages(src, src.getPageIndices()); pp.forEach(p => doc.addPage(p)); }
     catch (e) { console.warn('FT illisible', ft.name, e); toast('FT « ' + ft.name + ' » non ajoutée (PDF protégé ou abîmé)', 4000); }
@@ -544,7 +544,10 @@ function resolvePrep(fi, p) {
   const fields = fi.items.filter(i => i.k === 'text');
   for (const [k, v] of Object.entries(p.valeurs || {})) {
     const it = fields.find(i => norm(i.label) === norm(k)) || fields.find(i => lab(i.label, k));
-    if (it) values[it.f] = String(v); else unknown.push(k);
+    if (it) { values[it.f] = String(v); continue; }
+    const ch = fi.items.find(i => i.k === 'choice' && (norm(i.label) === norm(k) || lab(i.label, k)));
+    const o = ch && ch.options.find(x => norm(x.label) === norm(v) || lab(x.label, String(v)));
+    if (o) ch.options.forEach(x => values[x.f] = x === o); else unknown.push(k);
   }
   const ti = fi.items.findIndex(i => i.k === 'table'); const t = fi.items[ti];
   const col = (k) => { let j = t.cols.findIndex(c => norm(c) === norm(k)); if (j < 0) j = t.cols.findIndex(c => lab(c, k)); return j; };
@@ -654,8 +657,16 @@ async function editBureau(fn, message) {
 }
 function prepFromRapport(r) {
   const fi = fiche(r.ficheId); const skip = new Set();
-  for (const it of fi.items) { if (it.prefill || it.k === 'sign') skip.add(it.f); if (it.k === 'check' || it.k === 'choice') (it.options || [it]).forEach(o => skip.add(o.f)); }
-  const champs = {}; for (const [f, v] of Object.entries(r.values)) if (!skip.has(f) && typeof v === 'string' && v.trim()) champs[f] = v;
+  const champs = {};
+  for (const it of fi.items) {
+    if (it.prefill || it.k === 'sign') skip.add(it.f);
+    if (it.k === 'check' || it.k === 'choice') {
+      const os = it.options || [it]; os.forEach(o => skip.add(o.f));
+      // choix à préparer au bureau (ex. mode de régulation), pas les conformités
+      if (it.k === 'choice' && !os.some(o => /conforme/i.test(o.label)) && os.some(o => r.values[o.f])) os.forEach(o => champs[o.f] = !!r.values[o.f]);
+    }
+  }
+  for (const [f, v] of Object.entries(r.values)) if (!skip.has(f) && typeof v === 'string' && v.trim()) champs[f] = v;
   return { champs, lignesAffichees: { ...r.rows } };
 }
 async function publishToPhones(r) {
@@ -704,8 +715,16 @@ async function unpublishFromPhones(r) {
 
 /* ---------- plans & schémas par chantier ---------- */
 const DOC_CATS = ['Architecte', 'Bureau d’études', 'Thermaclim', 'Autres'];
+/* les documents du bureau ne sont téléchargés qu'à la première ouverture (ou avec « Tout télécharger ») */
+function findDoc(id) { for (const c of S.chantiers) { const d = (c.docs || []).find(x => x.id === id); if (d) return d; } return null; }
+async function getDocBlob(id) {
+  let b = await DB.get('doc:' + id); if (b) return b;
+  const d = findDoc(id); if (!d || !d.path || !navigator.onLine) return null;
+  try { const res = await fetch(d.path); if (!res.ok) return null; b = await res.blob(); await DB.set('doc:' + id, b); d.dl = true; saveSoon(); return b; } catch (e) { return null; }
+}
 async function openBlob(key, name) {
-  const b = await DB.get(key); if (!b) return toast('Document pas encore téléchargé (ouvre l’appli avec du réseau)');
+  const b = key.startsWith('doc:') ? (toast('Ouverture…', 900), await getDocBlob(key.slice(4))) : await DB.get(key);
+  if (!b) return toast('Document pas encore téléchargé : ouvre-le une fois avec du réseau');
   const u = URL.createObjectURL(b.type ? b : new Blob([b], { type: 'application/pdf' }));
   const a = el('a', { href: u, target: '_blank', rel: 'noopener' }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 120000);
 }
@@ -719,7 +738,7 @@ async function uploadFile(path, buf, label) {
   let t = ''; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 8192) t += String.fromCharCode(...u.subarray(i, i + 8192));
   await gh('PUT', 'contents/' + path, { message: label, branch: 'main', content: btoa(t) });
 }
-const docsToBureau = c => (c.docs || []).filter(d => d.path).map(d => Object.assign({ cat: d.cat, name: d.name, path: d.path }, d.tab === 'ft' ? { tab: 'ft' } : {}));
+const docsToBureau = c => (c.docs || []).filter(d => d.path).map(d => Object.assign({ cat: d.cat, name: d.name, path: d.path }, d.tab === 'ft' ? { tab: 'ft' } : {}, d.size ? { size: d.size } : {}));
 async function pushChantierDocs(c) {
   await editBureau(B => { let bc = B.chantiers.find(x => norm(x.code) === norm(c.code)); if (!bc) B.chantiers.push(bc = { code: c.code, nom: c.nom, adresse: c.adresse });
     bc.docs = docsToBureau(c); }, `Plans : ${chantierLabel(c)}`);
@@ -732,7 +751,7 @@ async function addDocs(c, files, tab, catOf) {
   let sent = 0, i = 0;
   for (const f of ok) {
     i++; const buf = await f.arrayBuffer(); const ext = (f.name.split('.').pop() || 'pdf').toLowerCase();
-    const d = { id: uid(), tab, cat: catOf(f), name: f.name.replace(/\.[^.]+$/, ''), ext };
+    const d = { id: uid(), tab, cat: catOf(f), name: f.name.replace(/\.[^.]+$/, ''), ext, dl: true, size: f.size };
     if ((c.docs || []).some(x => (x.tab || 'plans') === tab && x.cat === d.cat && x.name === d.name)) continue;
     await DB.set('doc:' + d.id, new Blob([buf], { type: f.type || (ext === 'pdf' ? 'application/pdf' : 'image/' + ext) }));
     if (pc) { try { toast(`Envoi ${i}/${ok.length} : ${d.name}`, 2500); d.path = await hashPath('docs', buf, ext); await uploadFile(d.path, buf, 'Doc : ' + d.name); sent++; }
@@ -756,6 +775,11 @@ function docsView(c, tab = 'plans') {
       el('button', { class: 'btn', onclick: () => dir.click() }, 'Importer un dossier'), el('button', { class: 'btn sec', onclick: () => fl.click() }, 'Ajouter des PDF')));
     if (!mine.length) wrap.append(el('div', { class: 'empty' }, 'Aucune fiche technique pour ce chantier.'));
   }
+  const missing = mine.filter(d => d.path && !d.dl);
+  if (missing.length) { const mo = Math.round(missing.reduce((a, d) => a + (d.size || 0), 0) / 1e6);
+    wrap.append(el('div', { class: 'card burnote row' }, el('span', { class: 'mu', style: 'flex:1' }, `${missing.length} document(s) pas encore sur ce téléphone${mo ? ' (~' + mo + ' Mo)' : ''}. Ils se téléchargent quand tu les ouvres.`),
+      el('button', { class: 'btn sm', style: 'flex:0 0 auto', onclick: async e => { if (!navigator.onLine) return toast('Pas de réseau'); e.target.disabled = true; let k = 0;
+        for (const d of missing) { e.target.textContent = `${++k}/${missing.length}…`; await getDocBlob(d.id); } await saveAll(); toast('Disponible hors ligne'); render(); } }, 'Tout télécharger'))); }
   const cats = isFt ? [...new Set(mine.map(d => d.cat))].sort((a, b) => a.localeCompare(b, 'fr')) : DOC_CATS;
   for (const cat of cats) {
     const ds = mine.filter(d => d.cat === cat);
@@ -763,7 +787,7 @@ function docsView(c, tab = 'plans') {
     const card = el('div', { class: 'card' });
     if (!ds.length) card.append(el('div', { class: 'mu', style: 'margin-bottom:8px' }, 'Aucun document.'));
     for (const d of ds) card.append(el('div', { class: 'row', style: 'margin-bottom:8px' },
-      el('span', { style: 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer', onclick: () => openBlob('doc:' + d.id, d.name) }, (d.ext === 'pdf' ? '📐 ' : '🖼 ') + d.name),
+      el('span', { style: 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer', onclick: () => openBlob('doc:' + d.id, d.name) }, (d.ext === 'pdf' ? (isFt ? '📄 ' : '📐 ') : '🖼 ') + d.name + (d.path && !d.dl ? ' ☁︎' : '')),
       el('button', { class: 'btn sm sec', style: 'flex:0 0 auto', onclick: () => openBlob('doc:' + d.id, d.name) }, 'Ouvrir'),
       (!d.path || pc) ? el('button', { class: 'btn sm del', style: 'flex:0 0 auto', onclick: async () => {
         if (!confirm('Retirer « ' + d.name + ' »' + (d.path ? ' de tous les téléphones' : '') + ' ?')) return;
@@ -784,9 +808,7 @@ async function syncDocs(c, list) {
   for (const d of list) {
     const have = c.docs.find(x => k(x) === k(d));
     if (have) { have.name = d.name; continue; }
-    try { const res = await fetch(d.path); if (!res.ok) throw new Error(res.status);
-      const id = uid(); await DB.set('doc:' + id, await res.blob()); c.docs.push({ id, tab: d.tab || 'plans', cat: d.cat, name: d.name, path: d.path, ext: d.path.split('.').pop() }); n++; }
-    catch (e) { console.warn('Plan non téléchargé', d.path, e); }
+    c.docs.push({ id: uid(), tab: d.tab || 'plans', cat: d.cat, name: d.name, path: d.path, ext: d.path.split('.').pop(), size: d.size }); n++;
   }
   return n;
 }
