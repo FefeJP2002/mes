@@ -9,12 +9,205 @@
     {
       "code": "T26-CH0197",
       "nom": "CLIM O'HANA",
-      "adresse": "Route de Marnex 6, 1291 Commugny"
+      "adresse": "Route de Marnex 6, 1291 Commugny",
+      "docs": [
+        {
+          "cat": "Unités extérieures",
+          "name": "CLIM_Daikin_3MXM-A8_Unite-exterieure-multi-split_Databook_EN",
+          "path": "docs/f6032ed47aca5604db4a.pdf",
+          "tab": "ft",
+          "size": 3203985
+        },
+        {
+          "cat": "Unités extérieures",
+          "name": "CLIM_Daikin_FTXM-A-RXM-A_Perfera-mural-mono-split",
+          "path": "docs/a026c2d195f23aeda21e.pdf",
+          "tab": "ft",
+          "size": 737903
+        },
+        {
+          "cat": "Unités intérieures",
+          "name": "CLIM_Daikin_FBA-A9_Gainable-moyenne-pression_Databook_EN",
+          "path": "docs/d37de0ce059cdf690abe.pdf",
+          "tab": "ft",
+          "size": 4979567
+        },
+        {
+          "cat": "Unités intérieures",
+          "name": "CLIM_Daikin_FTXM-A-RXM-A_Perfera-mural-mono-split",
+          "path": "docs/a026c2d195f23aeda21e.pdf",
+          "tab": "ft",
+          "size": 737903
+        },
+        {
+          "cat": "Télécommandes",
+          "name": "CLIM_Daikin_BRC1H52_Telecommande-filaire-Madoka",
+          "path": "docs/1c8b21e425c88bf8e5f8.pdf",
+          "tab": "ft",
+          "size": 906253
+        },
+        {
+          "cat": "Liaisons frigorifiques",
+          "name": "TUB_Tecnosystemi_New-Line_Tube-cuivre-isole-couple",
+          "path": "docs/b455edf6c04379264936.pdf",
+          "tab": "ft",
+          "size": 275627
+        },
+        {
+          "cat": "Cache-clim",
+          "name": "CLIM_Decoclim_23A_Cache-clim-aluminium_Brochure",
+          "path": "docs/71e0e9cefee4b652f6d1.pdf",
+          "tab": "ft",
+          "size": 2741327
+        }
+      ]
     },
     {
       "code": "T26-CH0101",
       "nom": "ARBORA B11",
-      "adresse": "Arbora 2 – bâtiment B11, 1023 Crissier"
+      "adresse": "Arbora 2 – bâtiment B11, 1023 Crissier",
+      "docs": [
+        {
+          "cat": "Compteur de chaleur",
+          "name": "Caractéristiques techniques",
+          "path": "docs/a7abd7b34bb137e261ba.pdf",
+          "tab": "ft",
+          "size": 391910
+        },
+        {
+          "cat": "Compteur de chaleur",
+          "name": "Fiche technique SS440",
+          "path": "docs/dc3de373963cd8e2d8db.pdf",
+          "tab": "ft",
+          "size": 534674
+        },
+        {
+          "cat": "Circulateur",
+          "name": "FichesTechniquesPompesArboraB11_2026-08-31",
+          "path": "docs/271108c2c88d01d4852d.pdf",
+          "tab": "ft",
+          "size": 901895
+        },
+        {
+          "cat": "Plancher chauffant",
+          "name": "FT12-Plancher chauffant",
+          "path": "docs/2371f98567cc20b1d5e8.pdf",
+          "tab": "ft",
+          "size": 11465204
+        },
+        {
+          "cat": "Plancher chauffant",
+          "name": "Vanne auto-régulante DN 15 au DN 32 - VIR9700",
+          "path": "docs/d195051cd06baf0da00d.pdf",
+          "tab": "ft",
+          "size": 908823
+        },
+        {
+          "cat": "Tubes",
+          "name": "FT serti",
+          "path": "docs/5e553ce16242f1765360.pdf",
+          "tab": "ft",
+          "size": 1722552
+        },
+        {
+          "cat": "Tubes",
+          "name": "Fiche produit tube bouilleur",
+          "path": "docs/e7843a57e7bdff593243.pdf",
+          "tab": "ft",
+          "size": 186650
+        },
+        {
+          "cat": "Tubes",
+          "name": "fiche produit tube gaz",
+          "path": "docs/728fa0f70a8acc548f25.pdf",
+          "tab": "ft",
+          "size": 185140
+        },
+        {
+          "cat": "Tubes",
+          "name": "pfg",
+          "path": "docs/9e92c953b859018ebe79.pdf",
+          "tab": "ft",
+          "size": 486287
+        },
+        {
+          "cat": "Robinetterie",
+          "name": "Purgeur auto - IVR832",
+          "path": "docs/633042e5e765649c095c.pdf",
+          "tab": "ft",
+          "size": 761813
+        },
+        {
+          "cat": "Robinetterie",
+          "name": "Vanne arret - Nordika 200",
+          "path": "docs/a185479d3be1f5678755.pdf",
+          "tab": "ft",
+          "size": 322496
+        },
+        {
+          "cat": "Robinetterie",
+          "name": "Vanne auto-régulante DN 15 au DN 32 - VIR9700",
+          "path": "docs/d195051cd06baf0da00d.pdf",
+          "tab": "ft",
+          "size": 908823
+        },
+        {
+          "cat": "Robinetterie",
+          "name": "Vanne auto-régulante DN 40 au DN 50 - VIR9705B",
+          "path": "docs/ce8e41282a0d52c30bcd.pdf",
+          "tab": "ft",
+          "size": 771139
+        },
+        {
+          "cat": "Robinetterie",
+          "name": "Vanne de réglages DN 15 au DN 40 - VIR9500",
+          "path": "docs/8a9160e79733012a8473.pdf",
+          "tab": "ft",
+          "size": 2902518
+        },
+        {
+          "cat": "Robinetterie",
+          "name": "Vanne de réglages DN 50 et plus - VIR9555P",
+          "path": "docs/feba18620ffc6633d313.pdf",
+          "tab": "ft",
+          "size": 2016275
+        },
+        {
+          "cat": "Robinetterie",
+          "name": "Vanne papillon oeillets taraudées - VIR4620",
+          "path": "docs/6465ee48ed70088998ca.pdf",
+          "tab": "ft",
+          "size": 1584693
+        },
+        {
+          "cat": "Robinetterie",
+          "name": "filtre à tamis",
+          "path": "docs/5ea6b2eadd8e93828585.pdf",
+          "tab": "ft",
+          "size": 692172
+        },
+        {
+          "cat": "Supportage",
+          "name": "Supportage",
+          "path": "docs/e41248af822df0d10805.pdf",
+          "tab": "ft",
+          "size": 1406585
+        },
+        {
+          "cat": "Expansion",
+          "name": "content",
+          "path": "docs/e23d87e1245b383ff10c.pdf",
+          "tab": "ft",
+          "size": 241782
+        },
+        {
+          "cat": "Instruments de mesure",
+          "name": "MES_Krioklima_Thermometre-bimetallique",
+          "path": "docs/f5706f52ec3fa62e7b92.pdf",
+          "tab": "ft",
+          "size": 177006
+        }
+      ]
     },
     {
       "code": "T26-CH0184",
@@ -24,7 +217,135 @@
     {
       "code": "T26-CH0123",
       "nom": "SAPAY",
-      "adresse": "Chemin de Compostelle 19, 1212 Lancy"
+      "adresse": "Chemin de Compostelle 19, 1212 Lancy",
+      "docs": [
+        {
+          "cat": "PAC",
+          "name": "alpAzur4",
+          "path": "docs/6149b42d49cf549757e6.pdf",
+          "tab": "ft",
+          "size": 3010959
+        },
+        {
+          "cat": "PAC",
+          "name": "support murale PAC",
+          "path": "docs/bfe4fd11fe3371aba369.pdf",
+          "tab": "ft",
+          "size": 409618
+        },
+        {
+          "cat": "Monobloc",
+          "name": "Systemair VTC 700 R CTA double flux (1) (1)",
+          "path": "docs/1dccb03a4241077358b3.pdf",
+          "tab": "ft",
+          "size": 340061
+        },
+        {
+          "cat": "Plancher chauffant",
+          "name": "Collecteurs inox",
+          "path": "docs/e7305fc56e0a4d48f36d.pdf",
+          "tab": "ft",
+          "size": 3304183
+        },
+        {
+          "cat": "Plancher chauffant",
+          "name": "Fiche technique PICV Giacomini R206A",
+          "path": "docs/4e2bb2cc5b1fcc2a59f8.pdf",
+          "tab": "ft",
+          "size": 5650400
+        },
+        {
+          "cat": "Plancher chauffant",
+          "name": "Servomoteurs",
+          "path": "docs/6ccf55d5944a4268708e.pdf",
+          "tab": "ft",
+          "size": 1054450
+        },
+        {
+          "cat": "Plancher chauffant",
+          "name": "Tubes Multicouches",
+          "path": "docs/eced6a193d19fc9ee15d.pdf",
+          "tab": "ft",
+          "size": 1182475
+        },
+        {
+          "cat": "Plancher chauffant",
+          "name": "coffret",
+          "path": "docs/598af2a6a949f379c1b8.pdf",
+          "tab": "ft",
+          "size": 255134
+        },
+        {
+          "cat": "Tubes et raccords",
+          "name": "PC_Giacomini_R999_Tube-multicouche-PEX-AL-PEX",
+          "path": "docs/eced6a193d19fc9ee15d.pdf",
+          "tab": "ft",
+          "size": 1182475
+        },
+        {
+          "cat": "Tubes et raccords",
+          "name": "TUB_Kohler_inoxPRES-steelPRES_Systemes-a-sertir",
+          "path": "docs/5e553ce16242f1765360.pdf",
+          "tab": "ft",
+          "size": 1722552
+        },
+        {
+          "cat": "Isolation",
+          "name": "ISOL_swisspor_Kisodur-PIR_Certificat-AEAI",
+          "path": "docs/253db6e09750991d9e99.pdf",
+          "tab": "ft",
+          "size": 133792
+        },
+        {
+          "cat": "Amortisseurs de bruit",
+          "name": "AMORT_Schako_RS_Silencieux-circulaire",
+          "path": "docs/85db19efb1558c5de175.pdf",
+          "tab": "ft",
+          "size": 820100
+        },
+        {
+          "cat": "Soupapes et grilles",
+          "name": "BOUCHE_Aldes_MR-Mono-MR-Modulo_Module-regulation-debit",
+          "path": "docs/b1a57b7b0719373d1fb9.pdf",
+          "tab": "ft",
+          "size": 1499222
+        },
+        {
+          "cat": "Soupapes et grilles",
+          "name": "BOUCHE_Partn-Air_21-SVC-SVR_Grille-pour-gaine-circulaire",
+          "path": "docs/4726b0dcc64c89ccb529.pdf",
+          "tab": "ft",
+          "size": 639402
+        },
+        {
+          "cat": "Soupapes et grilles",
+          "name": "BOUCHE_Partn-Air_OPF_Soupape-evacuation-plastique",
+          "path": "docs/109b76b4bd8b0ada3607.pdf",
+          "tab": "ft",
+          "size": 133497
+        },
+        {
+          "cat": "Supportage",
+          "name": "SUPP_Samvaz_Catalogue-fixation-2023",
+          "path": "docs/e41248af822df0d10805.pdf",
+          "tab": "ft",
+          "size": 1406585
+        },
+        {
+          "cat": "Clapets coupe-feu",
+          "name": "CCF_Partn-Air_PKI-CARMA_Schema-cablage-commande-4CCF",
+          "path": "docs/e8442615e52cb67f2a38.pdf",
+          "tab": "ft",
+          "size": 33318
+        },
+        {
+          "cat": "Clapets coupe-feu",
+          "name": "CCF_Partn-Air_PKI-R_Clapet-coupe-feu-circulaire",
+          "path": "docs/255ae71055e4cc873622.pdf",
+          "tab": "ft",
+          "size": 1185382
+        }
+      ]
     },
     {
       "code": "T26-CH0122",
@@ -34,12 +355,541 @@
     {
       "code": "T25-CH1209",
       "nom": "BLANCHERIE 14-24",
-      "adresse": "Av. de la Blancherie 14-24, 1022 Chavannes-près-Renens"
+      "adresse": "Av. de la Blancherie 14-24, 1022 Chavannes-près-Renens",
+      "docs": [
+        {
+          "cat": "Monobloc",
+          "name": "26-141-1125_001_CAD",
+          "path": "docs/1a83f6a3beedeaf88a01.pdf",
+          "tab": "ft",
+          "size": 57272
+        },
+        {
+          "cat": "Monobloc",
+          "name": "26-141-1125_001_TD",
+          "path": "docs/312da471e7620a5bf987.pdf",
+          "tab": "ft",
+          "size": 185293
+        },
+        {
+          "cat": "Monobloc",
+          "name": "26-141-1125_001_TD_merged",
+          "path": "docs/a7f5826f52455f889aba.pdf",
+          "tab": "ft",
+          "size": 871811
+        },
+        {
+          "cat": "Monobloc",
+          "name": "26-141-1125_Declaration of conformity",
+          "path": "docs/2efabd28aaf9fc7005d2.pdf",
+          "tab": "ft",
+          "size": 98727
+        },
+        {
+          "cat": "Monobloc",
+          "name": "WD_26-141-1125_BLANCHERIE_Pos001_FR",
+          "path": "docs/e6c15a37d8c68fbbfe8c.pdf",
+          "tab": "ft",
+          "size": 853258
+        },
+        {
+          "cat": "Soupape de ventilation",
+          "name": "S&P alize_auto_fiche_technique",
+          "path": "docs/ab1810369d81ba314771.pdf",
+          "tab": "ft",
+          "size": 827099
+        },
+        {
+          "cat": "Clapet coupe feu",
+          "name": "9999-044_Easy3-B24-TechnicalDocumentation-V2-FR",
+          "path": "docs/a85be4aafab5293bb8f0.pdf",
+          "tab": "ft",
+          "size": 890997
+        },
+        {
+          "cat": "Clapet coupe feu",
+          "name": "9999-044_Easy3-System-H-M-TechnicalDocumentation-V3-FR",
+          "path": "docs/eee1d13e3b5e2ba55949.pdf",
+          "tab": "ft",
+          "size": 2782330
+        },
+        {
+          "cat": "Clapet coupe feu",
+          "name": "Brandschutz",
+          "path": "docs/346b61396564a24bcf5c.pdf",
+          "tab": "ft",
+          "size": 3131299
+        },
+        {
+          "cat": "Circulateur",
+          "name": "FicheTechnique_Chantier_de_Blancherie_Thermaclim_20260714",
+          "path": "docs/b38ff818881c26f68140.pdf",
+          "tab": "ft",
+          "size": 948958
+        },
+        {
+          "cat": "Robinetterie",
+          "name": "Fiche technique thermomètre",
+          "path": "docs/f5706f52ec3fa62e7b92.pdf",
+          "tab": "ft",
+          "size": 177006
+        },
+        {
+          "cat": "Robinetterie",
+          "name": "Purgeur auto - IVR832",
+          "path": "docs/633042e5e765649c095c.pdf",
+          "tab": "ft",
+          "size": 761813
+        },
+        {
+          "cat": "Robinetterie",
+          "name": "Réglage Bypass Vanne TKM",
+          "path": "docs/00f87bf6903c91466fbc.pdf",
+          "tab": "ft",
+          "size": 297884
+        },
+        {
+          "cat": "Robinetterie",
+          "name": "Vanne TKM",
+          "path": "docs/5e52211d336ba92547bc.pdf",
+          "tab": "ft",
+          "size": 148991
+        },
+        {
+          "cat": "Robinetterie",
+          "name": "Vanne arret - Nordika 200",
+          "path": "docs/a185479d3be1f5678755.pdf",
+          "tab": "ft",
+          "size": 322496
+        },
+        {
+          "cat": "Robinetterie",
+          "name": "Vanne de réglages DN 15 au DN 40 - VIR9500",
+          "path": "docs/8a9160e79733012a8473.pdf",
+          "tab": "ft",
+          "size": 2902518
+        },
+        {
+          "cat": "Robinetterie",
+          "name": "Vanne de réglages DN50 et plus",
+          "path": "docs/b1dc360113f47fcbb9bb.pdf",
+          "tab": "ft",
+          "size": 2920163
+        },
+        {
+          "cat": "Robinetterie",
+          "name": "Vanne papillon oeillets taraudées - VIR4620",
+          "path": "docs/6465ee48ed70088998ca.pdf",
+          "tab": "ft",
+          "size": 1584693
+        },
+        {
+          "cat": "Robinetterie",
+          "name": "filtre à tamis",
+          "path": "docs/5ea6b2eadd8e93828585.pdf",
+          "tab": "ft",
+          "size": 692172
+        },
+        {
+          "cat": "Amortisseur de bruit",
+          "name": "Aspiration Blancherie",
+          "path": "docs/64bfe365b7778a72871d.pdf",
+          "tab": "ft",
+          "size": 644112
+        },
+        {
+          "cat": "Amortisseur de bruit",
+          "name": "Extraction Blancherie",
+          "path": "docs/12ba2b83f80203c7d4e6.pdf",
+          "tab": "ft",
+          "size": 644236
+        },
+        {
+          "cat": "Compteurs",
+          "name": "Caractéristiques techniques",
+          "path": "docs/a7abd7b34bb137e261ba.pdf",
+          "tab": "ft",
+          "size": 391910
+        },
+        {
+          "cat": "Compteurs",
+          "name": "Fiche technique SS440",
+          "path": "docs/dc3de373963cd8e2d8db.pdf",
+          "tab": "ft",
+          "size": 534674
+        },
+        {
+          "cat": "Compteurs",
+          "name": "SC 5 M-BUS Superstatic SS440 et mécanique",
+          "path": "docs/42dccb575bc359624f2c.pdf",
+          "tab": "ft",
+          "size": 220422
+        },
+        {
+          "cat": "Compteurs",
+          "name": "SC 5 module alimentation 230V Z4-220615D02-F",
+          "path": "docs/8b01fe98a9e1a1fbabd9.pdf",
+          "tab": "ft",
+          "size": 135877
+        },
+        {
+          "cat": "Compteurs",
+          "name": "SC 5 sondes 2 conducteurs Z4-220615B01-F",
+          "path": "docs/36c2a397b2030981d2e4.pdf",
+          "tab": "ft",
+          "size": 358969
+        },
+        {
+          "cat": "Vase d'expansion",
+          "name": "Vase N 100 Reflex",
+          "path": "docs/5b917a78ea2f9937d69e.pdf",
+          "tab": "ft",
+          "size": 191663
+        },
+        {
+          "cat": "Isolation",
+          "name": "ISOL_Armacell_AF-ArmaFlex_Fiche-technique",
+          "path": "docs/51041e11244bfca1507d.pdf",
+          "tab": "ft",
+          "size": 1948736
+        },
+        {
+          "cat": "Isolation",
+          "name": "ISOL_Foamglas_Certificat-AEAI-033275",
+          "path": "docs/605c8fa33ea59fdff575.pdf",
+          "tab": "ft",
+          "size": 232968
+        },
+        {
+          "cat": "Isolation",
+          "name": "ISOL_Foamglas_ONE-T4plus_ETA-20-1194-traversees-coupe-feu_EN",
+          "path": "docs/0536c0f81234743a2c3a.pdf",
+          "tab": "ft",
+          "size": 570546
+        },
+        {
+          "cat": "Isolation",
+          "name": "ISOL_Knauf_Thermo-Tek-PS-Pro-Alu_Certificat-AEAI",
+          "path": "docs/61659a80e817a3a3499e.pdf",
+          "tab": "ft",
+          "size": 152435
+        },
+        {
+          "cat": "Isolation",
+          "name": "ISOL_Knauf_Thermo-Tek-PS-Pro-Alu_Fiche-technique",
+          "path": "docs/116cc1689a4b0a1f0c53.pdf",
+          "tab": "ft",
+          "size": 426801
+        },
+        {
+          "cat": "Isolation",
+          "name": "ISOL_swisspor_Kisodur-PIR_Certificat-AEAI",
+          "path": "docs/253db6e09750991d9e99.pdf",
+          "tab": "ft",
+          "size": 133792
+        },
+        {
+          "cat": "Vannes de radiateur",
+          "name": "VRAD_Danfoss_Aveo_Tete-thermostatique",
+          "path": "docs/4efe4e4951211590f584.pdf",
+          "tab": "ft",
+          "size": 1268052
+        },
+        {
+          "cat": "Vannes de radiateur",
+          "name": "VRAD_Danfoss_RA-N_Corps-vanne-radiateur-prereglage",
+          "path": "docs/1abf143250c64e6efac8.pdf",
+          "tab": "ft",
+          "size": 1495164
+        },
+        {
+          "cat": "Vannes de radiateur",
+          "name": "VRAD_TKM_M68-RA46_Vanne-monotube",
+          "path": "docs/5e52211d336ba92547bc.pdf",
+          "tab": "ft",
+          "size": 148991
+        }
+      ]
     },
     {
       "code": "T26-CH0086",
       "nom": "PREFAULLY 25",
-      "adresse": "Av. de Préfaully 25, 1022 Chavannes-près-Renens"
+      "adresse": "Av. de Préfaully 25, 1022 Chavannes-près-Renens",
+      "docs": [
+        {
+          "cat": "Monobloc",
+          "name": "26-141-1127_002_CAD",
+          "path": "docs/523f7245b477ac026395.pdf",
+          "tab": "ft",
+          "size": 52215
+        },
+        {
+          "cat": "Monobloc",
+          "name": "26-141-1127_002_TD",
+          "path": "docs/3866a7cb68411e2cbba6.pdf",
+          "tab": "ft",
+          "size": 184124
+        },
+        {
+          "cat": "Monobloc",
+          "name": "26-141-1127_Declaration of conformity",
+          "path": "docs/a603cf93838821fb5ccb.pdf",
+          "tab": "ft",
+          "size": 98690
+        },
+        {
+          "cat": "Monobloc",
+          "name": "WD_260707_26-141-1127_PREFAULLY_Pos002_FR",
+          "path": "docs/8a203f22321be8306901.pdf",
+          "tab": "ft",
+          "size": 791855
+        },
+        {
+          "cat": "Amortisseur de bruit",
+          "name": "Aspiration Préfaully",
+          "path": "docs/d48a65c6dab33d8e8724.pdf",
+          "tab": "ft",
+          "size": 641865
+        },
+        {
+          "cat": "Amortisseur de bruit",
+          "name": "Extraction Préfaully",
+          "path": "docs/bd8d4ef2ffe90a0bcf43.pdf",
+          "tab": "ft",
+          "size": 642105
+        },
+        {
+          "cat": "Soupape de ventilation",
+          "name": "S&P alize_auto_fiche_technique",
+          "path": "docs/ab1810369d81ba314771.pdf",
+          "tab": "ft",
+          "size": 827099
+        },
+        {
+          "cat": "CCF",
+          "name": "9999-044_Easy3-B24-TechnicalDocumentation-V2-FR",
+          "path": "docs/a85be4aafab5293bb8f0.pdf",
+          "tab": "ft",
+          "size": 890997
+        },
+        {
+          "cat": "CCF",
+          "name": "9999-044_Easy3-System-H-M-TechnicalDocumentation-V3-FR",
+          "path": "docs/eee1d13e3b5e2ba55949.pdf",
+          "tab": "ft",
+          "size": 2782330
+        },
+        {
+          "cat": "CCF",
+          "name": "Brandschutz",
+          "path": "docs/346b61396564a24bcf5c.pdf",
+          "tab": "ft",
+          "size": 3131299
+        },
+        {
+          "cat": "Robinetterie",
+          "name": "Fiche technique thermomètre",
+          "path": "docs/f5706f52ec3fa62e7b92.pdf",
+          "tab": "ft",
+          "size": 177006
+        },
+        {
+          "cat": "Robinetterie",
+          "name": "Purgeur auto - IVR832",
+          "path": "docs/633042e5e765649c095c.pdf",
+          "tab": "ft",
+          "size": 761813
+        },
+        {
+          "cat": "Robinetterie",
+          "name": "Réglage Bypass Vanne TKM",
+          "path": "docs/00f87bf6903c91466fbc.pdf",
+          "tab": "ft",
+          "size": 297884
+        },
+        {
+          "cat": "Robinetterie",
+          "name": "Vanne TKM",
+          "path": "docs/5e52211d336ba92547bc.pdf",
+          "tab": "ft",
+          "size": 148991
+        },
+        {
+          "cat": "Robinetterie",
+          "name": "Vanne arret - Nordika 200",
+          "path": "docs/a185479d3be1f5678755.pdf",
+          "tab": "ft",
+          "size": 322496
+        },
+        {
+          "cat": "Robinetterie",
+          "name": "Vanne de réglages DN 15 au DN 40 - VIR9500",
+          "path": "docs/8a9160e79733012a8473.pdf",
+          "tab": "ft",
+          "size": 2902518
+        },
+        {
+          "cat": "Robinetterie",
+          "name": "Vanne de réglages DN50 et plus",
+          "path": "docs/b1dc360113f47fcbb9bb.pdf",
+          "tab": "ft",
+          "size": 2920163
+        },
+        {
+          "cat": "Robinetterie",
+          "name": "Vanne papillon oeillets taraudées - VIR4620",
+          "path": "docs/6465ee48ed70088998ca.pdf",
+          "tab": "ft",
+          "size": 1584693
+        },
+        {
+          "cat": "Robinetterie",
+          "name": "filtre à tamis",
+          "path": "docs/5ea6b2eadd8e93828585.pdf",
+          "tab": "ft",
+          "size": 692172
+        },
+        {
+          "cat": "Compteurs",
+          "name": "Caractéristiques techniques",
+          "path": "docs/a7abd7b34bb137e261ba.pdf",
+          "tab": "ft",
+          "size": 391910
+        },
+        {
+          "cat": "Compteurs",
+          "name": "Fiche technique SS440",
+          "path": "docs/dc3de373963cd8e2d8db.pdf",
+          "tab": "ft",
+          "size": 534674
+        },
+        {
+          "cat": "Compteurs",
+          "name": "SC 5 M-BUS Superstatic SS440 et mécanique",
+          "path": "docs/42dccb575bc359624f2c.pdf",
+          "tab": "ft",
+          "size": 220422
+        },
+        {
+          "cat": "Compteurs",
+          "name": "SC 5 module alimentation 230V Z4-220615D02-F",
+          "path": "docs/8b01fe98a9e1a1fbabd9.pdf",
+          "tab": "ft",
+          "size": 135877
+        },
+        {
+          "cat": "Compteurs",
+          "name": "SC 5 sondes 2 conducteurs Z4-220615B01-F",
+          "path": "docs/36c2a397b2030981d2e4.pdf",
+          "tab": "ft",
+          "size": 358969
+        },
+        {
+          "cat": "Circulateur",
+          "name": "FicheTechnique_Préfaully_Thermaclim_20260714",
+          "path": "docs/b48c6cf5d0bea3792873.pdf",
+          "tab": "ft",
+          "size": 779839
+        },
+        {
+          "cat": "Circulateur",
+          "name": "Préfaully_FicheTech_PompeBrassageECS__20260904",
+          "path": "docs/20cb1c7fb8a8201e93b4.pdf",
+          "tab": "ft",
+          "size": 829082
+        },
+        {
+          "cat": "Vase d'expansion",
+          "name": "COMPRESSO-CONNECT-F",
+          "path": "docs/1fcadf7fca229460ad86.pdf",
+          "tab": "ft",
+          "size": 731663
+        },
+        {
+          "cat": "Vase d'expansion",
+          "name": "Vase N 100 Reflex",
+          "path": "docs/5b917a78ea2f9937d69e.pdf",
+          "tab": "ft",
+          "size": 191663
+        },
+        {
+          "cat": "Echangeur",
+          "name": "32562 HTP4 fiche tech Echangeur CAD",
+          "path": "docs/d346a8100db5cf85c12b.pdf",
+          "tab": "ft",
+          "size": 276868
+        },
+        {
+          "cat": "Echangeur",
+          "name": "O2604290 _ Thermaclim Energies Sàrl _ Préfaully (002)_organized (1)",
+          "path": "docs/5ef497170e11e6eb11f8.pdf",
+          "tab": "ft",
+          "size": 312840
+        },
+        {
+          "cat": "Isolation",
+          "name": "ISOL_Armacell_AF-ArmaFlex_Fiche-technique",
+          "path": "docs/51041e11244bfca1507d.pdf",
+          "tab": "ft",
+          "size": 1948736
+        },
+        {
+          "cat": "Isolation",
+          "name": "ISOL_Knauf_Thermo-Tek-PS-Pro-Alu_Certificat-AEAI",
+          "path": "docs/61659a80e817a3a3499e.pdf",
+          "tab": "ft",
+          "size": 152435
+        },
+        {
+          "cat": "Isolation",
+          "name": "ISOL_Knauf_Thermo-Tek-PS-Pro-Alu_Fiche-technique",
+          "path": "docs/116cc1689a4b0a1f0c53.pdf",
+          "tab": "ft",
+          "size": 426801
+        },
+        {
+          "cat": "Isolation",
+          "name": "ISOL_swisspor_Kisodur-PIR_Certificat-AEAI",
+          "path": "docs/253db6e09750991d9e99.pdf",
+          "tab": "ft",
+          "size": 133792
+        },
+        {
+          "cat": "Vannes 3 voies",
+          "name": "SERVO_Belimo_LR24A-SR_Servomoteur-rotatif-modulant-24V",
+          "path": "docs/729574a599f81e7a8fc0.pdf",
+          "tab": "ft",
+          "size": 1149676
+        },
+        {
+          "cat": "Vannes 3 voies",
+          "name": "V3V_Belimo_R5-modulating_Vanne-sphere-3-voies",
+          "path": "docs/3274ed209d786eafd13f.pdf",
+          "tab": "ft",
+          "size": 816205
+        },
+        {
+          "cat": "Vannes de radiateur",
+          "name": "VRAD_Danfoss_Aveo_Tete-thermostatique",
+          "path": "docs/4efe4e4951211590f584.pdf",
+          "tab": "ft",
+          "size": 1268052
+        },
+        {
+          "cat": "Vannes de radiateur",
+          "name": "VRAD_Danfoss_RA-N_Corps-vanne-radiateur-prereglage",
+          "path": "docs/1abf143250c64e6efac8.pdf",
+          "tab": "ft",
+          "size": 1495164
+        },
+        {
+          "cat": "Vannes de radiateur",
+          "name": "VRAD_TKM_M68-RA46_Vanne-monotube",
+          "path": "docs/5e52211d336ba92547bc.pdf",
+          "tab": "ft",
+          "size": 148991
+        }
+      ]
     },
     {
       "code": "T26-CH0104",
@@ -49,12 +899,240 @@
     {
       "code": "T25-CH1157",
       "nom": "GRANGE LEVRIER 14-19 - VENT",
-      "adresse": "Rue Grange-Lévrier 14-19, 1220 Vernier (Les Avanchets)"
+      "adresse": "Rue Grange-Lévrier 14-19, 1220 Vernier (Les Avanchets)",
+      "docs": [
+        {
+          "cat": "Général",
+          "name": "FT01-Gaine de ventilation",
+          "path": "docs/3bae78ea2842fdcb5770.pdf",
+          "tab": "ft",
+          "size": 627639
+        },
+        {
+          "cat": "Général",
+          "name": "FT02-Souple",
+          "path": "docs/324adbafa8ac827c4024.pdf",
+          "tab": "ft",
+          "size": 5315766
+        },
+        {
+          "cat": "Général",
+          "name": "FT03-Tourelle",
+          "path": "docs/a1bab7f0953799be9861.pdf",
+          "tab": "ft",
+          "size": 5062235
+        },
+        {
+          "cat": "Général",
+          "name": "FT04-Soupape",
+          "path": "docs/c49e1482a6d3c84cc031.pdf",
+          "tab": "ft",
+          "size": 6323376
+        },
+        {
+          "cat": "Général",
+          "name": "FT05-Amortisseur de bruit",
+          "path": "docs/b15bf4f2d60fdfd5208a.pdf",
+          "tab": "ft",
+          "size": 1421099
+        }
+      ]
     },
     {
       "code": "T25-CH1164",
       "nom": "Chemin de Blonay 1, Veyrier",
-      "adresse": "Chemin de Blonay 1, 1255 Veyrier"
+      "adresse": "Chemin de Blonay 1, 1255 Veyrier",
+      "docs": [
+        {
+          "cat": "PAC",
+          "name": "brochure-erset-mistral-2307317",
+          "path": "docs/e39c15bf1f987dd1062b.pdf",
+          "tab": "ft",
+          "size": 938383
+        },
+        {
+          "cat": "PAC",
+          "name": "erset-mistral-compact-air-eau-donnes-techniques-1689513",
+          "path": "docs/268ca81cb8fe6a06c85e.pdf",
+          "tab": "ft",
+          "size": 282819
+        },
+        {
+          "cat": "Compteurs",
+          "name": "Fiche technique SC 789",
+          "path": "docs/fc35f8ee2b5c5b0f308c.pdf",
+          "tab": "ft",
+          "size": 82964
+        },
+        {
+          "cat": "Compteurs",
+          "name": "Z4-140630A02-F- 739-749-789 BU",
+          "path": "docs/7b1096fb8a41d82a92e1.pdf",
+          "tab": "ft",
+          "size": 293029
+        },
+        {
+          "cat": "Solaire",
+          "name": "Pivert 2 - Panneau solaire",
+          "path": "docs/7909ff5fd47087e0ad1f.pdf",
+          "tab": "ft",
+          "size": 461742
+        },
+        {
+          "cat": "Ventilation",
+          "name": "CRVB-N _ CRVT-N ECOWATT PLUS_15651 (1)",
+          "path": "docs/e597dce889b0835a0599.pdf",
+          "tab": "ft",
+          "size": 3995236
+        },
+        {
+          "cat": "Ventilation",
+          "name": "FR_JETLINE-ECOWATT",
+          "path": "docs/96f312548d7148523e07.pdf",
+          "tab": "ft",
+          "size": 3490578
+        },
+        {
+          "cat": "Plancher chauffant",
+          "name": "Collecteurs inox",
+          "path": "docs/e7305fc56e0a4d48f36d.pdf",
+          "tab": "ft",
+          "size": 3304183
+        },
+        {
+          "cat": "Plancher chauffant",
+          "name": "FT03. Plancher chauffant_organized",
+          "path": "docs/a683e297411187f37a19.pdf",
+          "tab": "ft",
+          "size": 906673
+        },
+        {
+          "cat": "Plancher chauffant",
+          "name": "Fiche technique PICV Giacomini R206A",
+          "path": "docs/4e2bb2cc5b1fcc2a59f8.pdf",
+          "tab": "ft",
+          "size": 5650400
+        },
+        {
+          "cat": "Plancher chauffant",
+          "name": "Servomoteurs",
+          "path": "docs/6ccf55d5944a4268708e.pdf",
+          "tab": "ft",
+          "size": 1054450
+        },
+        {
+          "cat": "Plancher chauffant",
+          "name": "Tubes Multicouches",
+          "path": "docs/eced6a193d19fc9ee15d.pdf",
+          "tab": "ft",
+          "size": 1182475
+        },
+        {
+          "cat": "Plancher chauffant",
+          "name": "Tubes Multicouches_merged",
+          "path": "docs/047146330444988db96b.pdf",
+          "tab": "ft",
+          "size": 6440006
+        },
+        {
+          "cat": "CCF",
+          "name": "bsk-rpr_fr",
+          "path": "docs/16ec59e1c5a835dbca39.pdf",
+          "tab": "ft",
+          "size": 4295627
+        },
+        {
+          "cat": "Tubes",
+          "name": "FT04. Tubes",
+          "path": "docs/29f7b511fa44f27b7e0c.pdf",
+          "tab": "ft",
+          "size": 2452717
+        },
+        {
+          "cat": "Supportage",
+          "name": "FT06. Supportage",
+          "path": "docs/1a8531ab7f49758f3fa2.pdf",
+          "tab": "ft",
+          "size": 1891659
+        },
+        {
+          "cat": "Accumulateur",
+          "name": "ACC_Vaillant_VT-ACF-00200R-00500R_Accumulateur-tampon",
+          "path": "docs/77297ff2b91c83373ee0.pdf",
+          "tab": "ft",
+          "size": 287842
+        },
+        {
+          "cat": "Chauffe-eau solaire",
+          "name": "BAL_Vaillant_VH-WPS-C-500-1250_Chauffe-eau-double-registre",
+          "path": "docs/50611f58c22d4add2a80.pdf",
+          "tab": "ft",
+          "size": 687414
+        },
+        {
+          "cat": "Expansion",
+          "name": "EXP_Pneumatex_Statico_Vase-expansion-SD-SU-SG",
+          "path": "docs/a046809916f296243d6c.pdf",
+          "tab": "ft",
+          "size": 1094030
+        },
+        {
+          "cat": "Régulation solaire",
+          "name": "SOL_Vaillant_auroFLOW-VMS-70_Station-solaire",
+          "path": "docs/9c6748cde7d9f70d46c3.pdf",
+          "tab": "ft",
+          "size": 253504
+        },
+        {
+          "cat": "Isolation",
+          "name": "ISOL_Armacell_AF-ArmaFlex_Fiche-technique",
+          "path": "docs/51041e11244bfca1507d.pdf",
+          "tab": "ft",
+          "size": 1948736
+        },
+        {
+          "cat": "Isolation",
+          "name": "ISOL_Knauf_Thermo-Tek-PS-Pro-Alu_Certificat-AEAI",
+          "path": "docs/61659a80e817a3a3499e.pdf",
+          "tab": "ft",
+          "size": 152435
+        },
+        {
+          "cat": "Isolation",
+          "name": "ISOL_Knauf_Thermo-Tek-PS-Pro-Alu_Fiche-technique",
+          "path": "docs/116cc1689a4b0a1f0c53.pdf",
+          "tab": "ft",
+          "size": 426801
+        },
+        {
+          "cat": "Bouches d'extraction",
+          "name": "BOUCHE_SP_Alize-Hygro_Bouches-hygroreglables",
+          "path": "docs/0479e4323089fb1dffad.pdf",
+          "tab": "ft",
+          "size": 4202959
+        },
+        {
+          "cat": "Ventilateurs cave et parking",
+          "name": "TOUR_SP_CRVB-250-N1-Ecowatt-Plus_Selection-640m3h",
+          "path": "docs/a1185e1a7f96f3189e79.pdf",
+          "tab": "ft",
+          "size": 305619
+        },
+        {
+          "cat": "Ventilateurs cave et parking",
+          "name": "VENT_SP_Jetline-160-Ecowatt_Selection-210m3h",
+          "path": "docs/89efe14743faec98fa05.pdf",
+          "tab": "ft",
+          "size": 286505
+        },
+        {
+          "cat": "Ventilateurs cave et parking",
+          "name": "VENT_SP_Jetline-200-Ecowatt_Selection-350m3h",
+          "path": "docs/b94fb8d7c40b9a9d0745.pdf",
+          "tab": "ft",
+          "size": 284981
+        }
+      ]
     },
     {
       "code": "T25-CH1147",
