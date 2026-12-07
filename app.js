@@ -1,7 +1,7 @@
 /* MES Thermaclim – saisie des fiches de mise en service et édition des rapports PDF.
    Tout fonctionne hors ligne : données et photos dans IndexedDB, modèles PDF en cache. */
 'use strict';
-const VERSION = '1.3.0';
+const VERSION = '1.4.0';
 const DEFAULT_CHANTIERS = [
   'T26-CH0205_REPOSOIR 10 - 14B', "T26-CH0197_CLIM O'HANA", 'T26-CH0101_ARBORA B11', 'T26-CH0184_ASTERS 22',
   'T26-CH0123_SAPAY', 'T26-CH0122_MONNIAZ 121 - Jussy', 'T25-CH1209 BLANCHERIE 14-24', 'T26-CH0086_PREFAULLY 25',
@@ -201,6 +201,7 @@ function viewRapport(app) {
     }
   });
   flush();
+  m.append(ftBlock(r, touch));
   m.append(el('div', { style: 'height:16px' }),
     el('div', { class: 'row' },
       el('button', { class: 'btn sec', onclick: () => { const r2 = JSON.parse(JSON.stringify(r)); r2.id = uid(); r2.photos = {}; r2.titre = (r.titre || fi.title) + ' (copie)'; r2.created = r2.updated = Date.now(); S.rapports.push(r2); saveAll(); go({ name: 'rapport', id: r2.id }); toast('Fiche dupliquée (sans les photos)'); } }, 'Dupliquer'),
@@ -245,7 +246,36 @@ function photoBlock(r, key, touch) {
   wrap.append(el('div', { class: 'row', style: 'justify-content:flex-start' }, el('button', { class: 'camb', style: 'flex:0 0 auto', onclick: e => { e.preventDefault(); file.click(); } }, '📷 Photo')), list, file);
   return wrap;
 }
-function delRapportPhotos(r) { for (const ids of Object.values(r.photos || {})) for (const id of ids) DB.del('p:' + id); }
+function delRapportPhotos(r) {
+  for (const ids of Object.values(r.photos || {})) for (const id of ids) DB.del('p:' + id);
+  for (const ft of r.fts || []) if (!S.rapports.some(x => x !== r && (x.fts || []).some(y => y.id === ft.id))) DB.del('ft:' + ft.id);
+}
+
+/* ---------- fiches techniques (PDF) jointes à la fin du rapport ---------- */
+function ftBlock(r, touch) {
+  const card = el('div', { class: 'card' }, el('b', {}, 'Fiches techniques du matériel'),
+    el('div', { class: 'mu', style: 'margin:2px 0 8px' }, 'Les PDF joints sont ajoutés à la fin du rapport.'));
+  const list = el('div', {}); card.append(list);
+  const draw = () => {
+    list.innerHTML = '';
+    if (!(r.fts || []).length) list.append(el('div', { class: 'mu', style: 'margin-bottom:8px' }, 'Aucune FT jointe.'));
+    for (const ft of r.fts || []) list.append(el('div', { class: 'row', style: 'margin-bottom:6px' },
+      el('span', { style: 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, '📄 ' + ft.name),
+      el('button', { class: 'btn sm sec', style: 'flex:0 0 auto', onclick: async () => { const b = await DB.get('ft:' + ft.id); if (!b) return toast('FT pas encore téléchargée'); window.open(URL.createObjectURL(b), '_blank'); } }, 'Voir'),
+      el('button', { class: 'btn sm del', style: 'flex:0 0 auto', onclick: () => { if (!confirm('Retirer « ' + ft.name + ' » ?')) return; r.fts = r.fts.filter(x => x !== ft); if (!S.rapports.some(x => (x.fts || []).some(y => y.id === ft.id))) DB.del('ft:' + ft.id); touch(); draw(); } }, '×')));
+  };
+  const inp = el('input', { type: 'file', accept: 'application/pdf,.pdf', multiple: true, style: 'display:none', onchange: async () => {
+    for (const f of inp.files) {
+      try { await PDFLib.PDFDocument.load(await f.arrayBuffer(), { ignoreEncryption: true }); }
+      catch (e) { toast('« ' + f.name + ' » n’est pas un PDF lisible'); continue; }
+      const id = uid(); await DB.set('ft:' + id, f.slice(0, f.size, 'application/pdf'));
+      (r.fts = r.fts || []).push({ id, name: f.name.replace(/\.pdf$/i, ''), size: f.size });
+    }
+    inp.value = ''; touch(); await saveAll(); draw();
+  } });
+  card.append(inp, el('button', { class: 'btn sm sec', onclick: () => inp.click() }, '+ Joindre une FT (PDF)'));
+  draw(); return card;
+}
 function loadImage(src) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('format non pris en charge')); i.src = src; }); }
 async function shrink(file, max = 1600) {
   const u = URL.createObjectURL(file);
@@ -421,6 +451,12 @@ async function buildPdf(r) {
       slot++;
     }
   }
+  for (const ft of r.fts || []) {
+    const b = await DB.get('ft:' + ft.id); if (!b) continue;
+    try { const src = await PDFLib.PDFDocument.load(await b.arrayBuffer(), { ignoreEncryption: true });
+      const pp = await doc.copyPages(src, src.getPageIndices()); pp.forEach(p => doc.addPage(p)); }
+    catch (e) { console.warn('FT illisible', ft.name, e); toast('FT « ' + ft.name + ' » non ajoutée (PDF protégé ou abîmé)', 4000); }
+  }
   doc.setTitle(clean(`${fi.title} – ${chantierLabel(c)}`)); doc.setAuthor(clean(S.settings.nom || 'Thermaclim Energies')); doc.setCreator('MES Thermaclim');
   return doc.save();
 }
@@ -538,8 +574,15 @@ async function syncBureau(manual) {
       }
       for (const [i, n] of Object.entries(rows)) r.rows[i] = Math.max(r.rows[i] || 1, n);
       if (p.titre && (!r.titre || r.titre === r.prepTitre)) r.titre = p.titre; r.prepTitre = p.titre;
+      let ftFail = false;
+      for (const f of p.fts || []) {
+        if ((r.fts || []).some(x => x.path === f.path)) continue;
+        try { const res = await fetch(f.path); if (!res.ok) throw new Error(res.status); const blob = await res.blob();
+          const id = uid(); await DB.set('ft:' + id, blob); (r.fts = r.fts || []).push({ id, name: f.name, path: f.path }); }
+        catch (e) { console.warn('FT non téléchargée', f.path, e); ftFail = true; }
+      }
       if (r.prepSig) updated++;
-      r.prepSig = sig; r.updated = Date.now();
+      r.prepSig = ftFail ? null : sig; r.updated = Date.now();
     }
     for (const ref of B.retirees || []) {
       const r = S.rapports.find(x => x.prepRef === ref && !x.pcRef);
@@ -587,15 +630,30 @@ async function publishToPhones(r) {
   if (!Object.keys(champs).length) return toast('Aucune valeur à publier');
   await saveAll(); toast('Publication…', 1500);
   try {
+    const fts = [];
+    for (const ft of r.fts || []) {
+      if (!ft.path) {
+        const b = await DB.get('ft:' + ft.id); if (!b) continue;
+        const buf = await b.arrayBuffer();
+        const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 20);
+        const path = `ft/${h}.pdf`;
+        let exists = true; try { await gh('GET', 'contents/' + path + '?ref=main'); } catch (e) { exists = false; }
+        if (!exists) { toast('Envoi de la FT « ' + ft.name + ' »…', 2000); let t = ''; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 8192) t += String.fromCharCode(...u.subarray(i, i + 8192));
+          await gh('PUT', 'contents/' + path, { message: 'FT : ' + ft.name, branch: 'main', content: btoa(t) }); }
+        ft.path = path;
+      }
+      fts.push({ name: ft.name, path: ft.path });
+    }
     await editBureau(B => {
       let bc = B.chantiers.find(x => norm(x.code) === norm(c.code));
       if (!bc) B.chantiers.push(bc = { code: c.code }); bc.nom = c.nom || bc.nom; if (c.adresse) bc.adresse = c.adresse;
       const p = { ref, chantier: c.code, type: fi.id, titre: r.titre || '', champs, lignesAffichees };
+      if (fts.length) p.fts = fts;
       const i = B.fiches.findIndex(x => x.ref === ref); if (i >= 0) B.fiches[i] = p; else B.fiches.push(p);
     }, `Bureau : ${chantierLabel(c)} – ${fi.title}${r.titre ? ' (' + r.titre + ')' : ''}`);
     // sur ce PC, la fiche devient la fiche « bureau » (pas de doublon à la synchro)
     r.pcRef = r.prepRef = ref; r.pcPub = Date.now(); r.bureau = { ...champs };
-    r.prepSig = JSON.stringify({ ref, chantier: c.code, type: fi.id, titre: r.titre || '', champs, lignesAffichees }); r.prepTitre = r.titre || '';
+    r.prepSig = JSON.stringify(Object.assign({ ref, chantier: c.code, type: fi.id, titre: r.titre || '', champs, lignesAffichees }, fts.length ? { fts } : {})); r.prepTitre = r.titre || '';
     await saveAll(); render(); toast('Publiée : elle arrivera sur les téléphones d’ici 1 à 2 minutes', 3500);
   } catch (e) { toast('Publication impossible : ' + e.message, 4000); }
 }
