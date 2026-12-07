@@ -1,7 +1,7 @@
 /* MES Thermaclim – saisie des fiches de mise en service et édition des rapports PDF.
    Tout fonctionne hors ligne : données et photos dans IndexedDB, modèles PDF en cache. */
 'use strict';
-const VERSION = '1.4.0';
+const VERSION = '1.5.0';
 const DEFAULT_CHANTIERS = [
   'T26-CH0205_REPOSOIR 10 - 14B', "T26-CH0197_CLIM O'HANA", 'T26-CH0101_ARBORA B11', 'T26-CH0184_ASTERS 22',
   'T26-CH0123_SAPAY', 'T26-CH0122_MONNIAZ 121 - Jussy', 'T25-CH1209 BLANCHERIE 14-24', 'T26-CH0086_PREFAULLY 25',
@@ -109,8 +109,12 @@ function viewChantier(app) {
     el('label', { class: 'f' }, el('span', {}, 'Affaire'), el('input', { value: c.nom, oninput: e => { c.nom = e.target.value; saveSoon(); } })),
     el('label', { class: 'f' }, el('span', {}, 'Adresse / situation'), el('input', { value: c.adresse, placeholder: 'Adresse du chantier', oninput: e => { c.adresse = e.target.value; saveSoon(); } })));
   m.append(info);
+  const tab = S.view.tab || 'fiches'; const nd = (c.docs || []).length;
+  m.append(el('div', { class: 'tabs' },
+    el('button', { class: tab === 'fiches' ? 'on' : '', onclick: () => { S.view.tab = 'fiches'; render(); } }, 'Fiches de MES'),
+    el('button', { class: tab === 'plans' ? 'on' : '', onclick: () => { S.view.tab = 'plans'; render(); } }, `Plans & schémas${nd ? ' (' + nd + ')' : ''}`)));
   const rs = S.rapports.filter(r => r.chantierId === c.id).sort((a, b) => b.updated - a.updated);
-  m.append(el('h2', {}, 'Fiches de MES'));
+  if (tab === 'plans') { m.append(docsView(c)); app.append(m); return; }
   if (!rs.length) m.append(el('div', { class: 'empty' }, 'Aucune fiche pour ce chantier. Ajoute la première avec le bouton ci-dessous.'));
   for (const r of rs) {
     const fi = fiche(r.ficheId); const np = Object.values(r.photos).reduce((a, b) => a + b.length, 0);
@@ -544,6 +548,7 @@ async function syncBureau(manual) {
       if (!c) { c = { id: uid(), code: bc.code, nom: bc.nom || '', adresse: bc.adresse || '' }; S.chantiers.push(c); }
       else { if (bc.adresse && (!c.adresse || c.adresse === c.bureauAdresse || /^Villa O'Hana, 1291/.test(c.adresse))) c.adresse = bc.adresse; if (bc.nom && !c.nom) c.nom = bc.nom; }
       c.bureauAdresse = bc.adresse || c.bureauAdresse;
+      if (bc.docs) updated += await syncDocs(c, bc.docs);
     }
     const ignored = new Set(S.settings.prepIgnored || []);
     // une préparation avec plus de lignes que la fiche n'en contient est découpée en plusieurs fiches (1/2, 2/2…)
@@ -663,6 +668,81 @@ async function unpublishFromPhones(r) {
     await editBureau(B => { B.fiches = B.fiches.filter(x => x.ref !== r.pcRef); B.retirees = [...new Set([...(B.retirees || []), r.pcRef])]; }, 'Bureau : fiche retirée');
     delete r.pcRef; delete r.pcPub; delete r.prepRef; delete r.prepSig; r.bureau = {}; await saveAll(); render(); toast('Retirée');
   } catch (e) { toast('Impossible : ' + e.message, 4000); }
+}
+
+/* ---------- plans & schémas par chantier ---------- */
+const DOC_CATS = ['Architecte', 'Bureau d’études', 'Thermaclim', 'Autres'];
+async function openBlob(key, name) {
+  const b = await DB.get(key); if (!b) return toast('Document pas encore téléchargé (ouvre l’appli avec du réseau)');
+  const u = URL.createObjectURL(b.type ? b : new Blob([b], { type: 'application/pdf' }));
+  const a = el('a', { href: u, target: '_blank', rel: 'noopener' }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 120000);
+}
+async function hashPath(dir, buf, ext) {
+  const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 20);
+  return `${dir}/${h}.${ext}`;
+}
+async function uploadFile(path, buf, label) {
+  let exists = true; try { await gh('GET', 'contents/' + path + '?ref=main'); } catch (e) { exists = false; }
+  if (exists) return;
+  let t = ''; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 8192) t += String.fromCharCode(...u.subarray(i, i + 8192));
+  await gh('PUT', 'contents/' + path, { message: label, branch: 'main', content: btoa(t) });
+}
+const docsToBureau = c => (c.docs || []).filter(d => d.path).map(d => ({ cat: d.cat, name: d.name, path: d.path }));
+async function pushChantierDocs(c) {
+  await editBureau(B => { let bc = B.chantiers.find(x => norm(x.code) === norm(c.code)); if (!bc) B.chantiers.push(bc = { code: c.code, nom: c.nom, adresse: c.adresse });
+    bc.docs = docsToBureau(c); }, `Plans : ${chantierLabel(c)}`);
+}
+function docsView(c) {
+  const wrap = el('div', {});
+  const pc = !!S.token;
+  wrap.append(el('p', { class: 'mu', style: 'margin:4px' }, pc
+    ? 'Mode bureau : les documents ajoutés ici sont envoyés sur les téléphones (consultables hors ligne).'
+    : 'Plans et schémas du chantier, consultables hors ligne. Ceux ajoutés au bureau arrivent tout seuls.'));
+  for (const cat of DOC_CATS) {
+    const ds = (c.docs || []).filter(d => d.cat === cat);
+    wrap.append(el('h2', {}, cat));
+    const card = el('div', { class: 'card' });
+    if (!ds.length) card.append(el('div', { class: 'mu', style: 'margin-bottom:8px' }, 'Aucun document.'));
+    for (const d of ds) card.append(el('div', { class: 'row', style: 'margin-bottom:8px' },
+      el('span', { style: 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer', onclick: () => openBlob('doc:' + d.id, d.name) }, (d.ext === 'pdf' ? '📐 ' : '🖼 ') + d.name),
+      el('button', { class: 'btn sm sec', style: 'flex:0 0 auto', onclick: () => openBlob('doc:' + d.id, d.name) }, 'Ouvrir'),
+      (!d.path || pc) ? el('button', { class: 'btn sm del', style: 'flex:0 0 auto', onclick: async () => {
+        if (!confirm('Retirer « ' + d.name + ' »' + (d.path ? ' de tous les téléphones' : '') + ' ?')) return;
+        c.docs = c.docs.filter(x => x !== d); DB.del('doc:' + d.id);
+        if (d.path && pc) { try { await pushChantierDocs(c); toast('Retiré des téléphones'); } catch (e) { toast('Erreur : ' + e.message, 4000); } }
+        await saveAll(); render(); } }, '×') : null));
+    const inp = el('input', { type: 'file', accept: 'application/pdf,.pdf,image/*', multiple: true, style: 'display:none', onchange: async () => {
+      if (pc && !c.code) return toast('Indique d’abord le n° de dossier du chantier');
+      let sent = 0;
+      for (const f of inp.files) {
+        const buf = await f.arrayBuffer(); const ext = (f.name.split('.').pop() || 'pdf').toLowerCase();
+        const d = { id: uid(), cat, name: f.name.replace(/\.[^.]+$/, ''), ext };
+        await DB.set('doc:' + d.id, new Blob([buf], { type: f.type || 'application/pdf' }));
+        if (pc) { try { toast('Envoi de « ' + d.name + ' »…', 2500); d.path = await hashPath('docs', buf, ext); await uploadFile(d.path, buf, 'Plan : ' + d.name); sent++; }
+          catch (e) { delete d.path; toast('Envoi impossible : ' + e.message, 4000); } }
+        (c.docs = c.docs || []).push(d);
+      }
+      inp.value = '';
+      if (sent) { try { await pushChantierDocs(c); toast(`${sent} document(s) envoyé(s) sur les téléphones`, 3500); } catch (e) { toast('Erreur : ' + e.message, 4000); } }
+      await saveAll(); render();
+    } });
+    card.append(inp, el('button', { class: 'btn sm sec', onclick: () => inp.click() }, '+ Ajouter'));
+    wrap.append(card);
+  }
+  return wrap;
+}
+async function syncDocs(c, list) {
+  let n = 0; c.docs = c.docs || [];
+  const k = d => d.cat + '|' + d.path; const want = new Set(list.map(k));
+  for (const d of c.docs.filter(d => d.path && !want.has(k(d)))) { DB.del('doc:' + d.id); c.docs = c.docs.filter(x => x !== d); n++; }
+  for (const d of list) {
+    const have = c.docs.find(x => k(x) === k(d));
+    if (have) { have.name = d.name; continue; }
+    try { const res = await fetch(d.path); if (!res.ok) throw new Error(res.status);
+      const id = uid(); await DB.set('doc:' + id, await res.blob()); c.docs.push({ id, cat: d.cat, name: d.name, path: d.path, ext: d.path.split('.').pop() }); n++; }
+    catch (e) { console.warn('Plan non téléchargé', d.path, e); }
+  }
+  return n;
 }
 
 /* ---------- démarrage ---------- */
