@@ -1,7 +1,7 @@
 /* MES Thermaclim – saisie des fiches de mise en service et édition des rapports PDF.
    Tout fonctionne hors ligne : données et photos dans IndexedDB, modèles PDF en cache. */
 'use strict';
-const VERSION = '1.8.1';
+const VERSION = '1.8.2';
 const DEFAULT_CHANTIERS = [
   'T26-CH0205_REPOSOIR 10 - 14B', "T26-CH0197_CLIM O'HANA", 'T26-CH0101_ARBORA B11', 'T26-CH0184_ASTERS 22',
   'T26-CH0123_SAPAY', 'T26-CH0122_MONNIAZ 121 - Jussy', 'T25-CH1209 BLANCHERIE 14-24', 'T26-CH0086_PREFAULLY 25',
@@ -722,11 +722,28 @@ async function getDocBlob(id) {
   const d = findDoc(id); if (!d || !d.path || !navigator.onLine) return null;
   try { const res = await fetch(d.path); if (!res.ok) return null; b = await res.blob(); await DB.set('doc:' + id, b); d.dl = true; saveSoon(); return b; } catch (e) { return null; }
 }
-async function openBlob(key, name) {
-  const b = key.startsWith('doc:') ? (toast('Ouverture…', 900), await getDocBlob(key.slice(4))) : await DB.get(key);
-  if (!b) return toast('Document pas encore téléchargé : ouvre-le une fois avec du réseau');
-  const u = URL.createObjectURL(b.type ? b : new Blob([b], { type: 'application/pdf' }));
-  const a = el('a', { href: u, target: '_blank', rel: 'noopener' }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 120000);
+function openBlob(key, name) {
+  // En ligne : on ouvre directement le fichier publié (synchrone, sinon Safari iPhone bloque la fenêtre)
+  if (key.startsWith('doc:')) {
+    const d = findDoc(key.slice(4));
+    if (d && d.path && navigator.onLine) { window.open(new URL(d.path, location.href).href, '_blank'); getDocBlob(d.id); return; }
+  }
+  // Hors ligne : fenêtre dans l'appli avec un vrai lien à toucher
+  const box = el('div', { class: 'mu' }, 'Ouverture…');
+  const modal = el('div', { class: 'modal', onclick: e => { if (e.target === modal) close(); } }, el('div', { class: 'sheet' }, el('b', {}, name || 'Document'), el('div', { style: 'height:10px' }), box));
+  let u = null; const close = () => { modal.remove(); if (u) setTimeout(() => URL.revokeObjectURL(u), 60000); };
+  document.body.append(modal);
+  (async () => {
+    const b = key.startsWith('doc:') ? await getDocBlob(key.slice(4)) : await DB.get(key);
+    box.innerHTML = '';
+    if (!b) { box.append(el('div', {}, 'Document pas encore téléchargé sur ce téléphone : ouvre-le une fois avec du réseau (ou « Tout télécharger »).'), el('div', { style: 'height:10px' }), el('button', { class: 'btn sec wide', onclick: close }, 'Fermer')); return; }
+    const blob = b.type ? b : new Blob([b], { type: 'application/pdf' }); u = URL.createObjectURL(blob);
+    const fname = (name || 'document').replace(/[\\/:*?"<>|]/g, '_') + (blob.type === 'application/pdf' ? '.pdf' : '');
+    box.append(el('a', { class: 'btn wide', href: u, target: '_blank', rel: 'noopener', style: 'text-decoration:none;margin-bottom:8px' }, 'Ouvrir le PDF'));
+    const file = new File([blob], fname, { type: blob.type || 'application/pdf' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) box.append(el('button', { class: 'btn sec wide', style: 'margin-bottom:8px', onclick: () => navigator.share({ files: [file] }).catch(() => {}) }, 'Partager / Enregistrer'));
+    box.append(el('button', { class: 'btn sec wide', onclick: close }, 'Fermer'));
+  })();
 }
 async function hashPath(dir, buf, ext) {
   const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 20);
