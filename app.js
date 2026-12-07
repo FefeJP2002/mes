@@ -1,7 +1,7 @@
 /* MES Thermaclim – saisie des fiches de mise en service et édition des rapports PDF.
    Tout fonctionne hors ligne : données et photos dans IndexedDB, modèles PDF en cache. */
 'use strict';
-const VERSION = '1.2.0';
+const VERSION = '1.3.0';
 const DEFAULT_CHANTIERS = [
   'T26-CH0205_REPOSOIR 10 - 14B', "T26-CH0197_CLIM O'HANA", 'T26-CH0101_ARBORA B11', 'T26-CH0184_ASTERS 22',
   'T26-CH0123_SAPAY', 'T26-CH0122_MONNIAZ 121 - Jussy', 'T25-CH1209 BLANCHERIE 14-24', 'T26-CH0086_PREFAULLY 25',
@@ -206,6 +206,12 @@ function viewRapport(app) {
       el('button', { class: 'btn sec', onclick: () => { const r2 = JSON.parse(JSON.stringify(r)); r2.id = uid(); r2.photos = {}; r2.titre = (r.titre || fi.title) + ' (copie)'; r2.created = r2.updated = Date.now(); S.rapports.push(r2); saveAll(); go({ name: 'rapport', id: r2.id }); toast('Fiche dupliquée (sans les photos)'); } }, 'Dupliquer'),
       el('button', { class: 'btn del', onclick: () => { if (confirm('Supprimer cette fiche ?')) { delRapportPhotos(r); if (r.prepRef) (S.settings.prepIgnored = S.settings.prepIgnored || []).push(r.prepRef); S.rapports = S.rapports.filter(x => x !== r); saveAll(); go({ name: 'chantier', id: c.id }); } } }, 'Supprimer')));
   app.append(m);
+  if (S.token) m.append(el('div', { class: 'card burnote', style: 'margin-top:14px' },
+    el('b', {}, 'Mode bureau'),
+    el('div', { class: 'mu', style: 'margin:4px 0 10px' }, r.pcRef ? `Publiée vers les téléphones${r.pcPub ? ' le ' + new Date(r.pcPub).toLocaleString('fr-CH') : ''}. Republie après chaque modification.` : 'Envoie cette fiche sur les téléphones : les valeurs saisies y apparaîtront en jaune.'),
+    el('div', { class: 'row' },
+      el('button', { class: 'btn sm', onclick: () => publishToPhones(r) }, r.pcRef ? 'Republier' : 'Publier vers les téléphones'),
+      r.pcRef ? el('button', { class: 'btn sm del', onclick: () => unpublishFromPhones(r) }, 'Retirer des téléphones') : null)));
   app.append(el('div', { class: 'bar' },
     el('button', { class: 'btn sec', onclick: () => previewPdf(r) }, 'Aperçu PDF'),
     el('button', { class: 'btn', onclick: () => sendRapports([r], c) }, 'Envoyer par mail')));
@@ -309,6 +315,12 @@ function viewSettings(app) {
     el('label', { class: 'f' }, el('span', {}, 'Texte du mail'), el('textarea', { value: st.mailText, oninput: e => { st.mailText = e.target.value; saveSoon(); } })),
     el('div', { class: 'mu', style: 'margin-bottom:6px' }, 'Ma signature (utilisée sur toutes les fiches)'), sigBox,
     el('div', { class: 'row', style: 'margin-top:8px' }, el('button', { class: 'btn sm sec', onclick: () => signPad(d => { st.signature = d; saveAll(); drawSig(); }) }, 'Enregistrer ma signature'))));
+  const tokIn = el('input', { type: 'password', placeholder: 'github_pat_…', value: S.token || '', autocomplete: 'off' });
+  m.append(el('h2', {}, 'Mode bureau (ordinateur)'),
+    el('div', { class: 'card' }, el('p', { class: 'mu', style: 'margin-top:0' }, 'Seulement sur l’ordinateur du bureau. Avec ta clé GitHub, chaque fiche a un bouton « Publier vers les téléphones ». Ne mets jamais cette clé sur un téléphone de chantier.'),
+      el('label', { class: 'f' }, el('span', {}, 'Clé GitHub (accès au dépôt mes)'), tokIn),
+      el('div', { class: 'row' }, el('button', { class: 'btn sm', onclick: async () => { const t = tokIn.value.trim(); if (!t) return; try { await gh('GET', 'contents/bureau.json', null, t); S.token = t; await DB.set('ghToken', t); toast('Mode bureau activé'); render(); } catch (e) { toast('Clé refusée : ' + e.message, 4000); } } }, 'Activer'),
+        S.token ? el('button', { class: 'btn sm del', onclick: async () => { S.token = null; await DB.del('ghToken'); toast('Mode bureau désactivé'); render(); } }, 'Désactiver') : null)));
   m.append(el('h2', {}, 'Sauvegarde'),
     el('div', { class: 'card' }, el('p', { class: 'mu', style: 'margin-top:0' }, 'Les fiches sont enregistrées sur ce téléphone uniquement. Exporte une sauvegarde de temps en temps (sans les photos).'),
       el('div', { class: 'row' }, el('button', { class: 'btn sm sec', onclick: exportBackup }, 'Exporter'),
@@ -459,7 +471,7 @@ const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '
 const lab = (a, b) => { const x = norm(a), y = norm(b); return x === y || (y.length >= 3 && x.startsWith(y)); };
 /* Traduit une préparation lisible (libellés) en valeurs de champs PDF. Renvoie aussi les libellés non reconnus. */
 function resolvePrep(fi, p) {
-  const values = {}, rows = {}, unknown = [];
+  const values = Object.assign({}, p.champs || {}), rows = Object.assign({}, p.lignesAffichees || {}), unknown = [];
   const fields = fi.items.filter(i => i.k === 'text');
   for (const [k, v] of Object.entries(p.valeurs || {})) {
     const it = fields.find(i => norm(i.label) === norm(k)) || fields.find(i => lab(i.label, k));
@@ -483,6 +495,7 @@ function resolvePrep(fi, p) {
   }
   return { values, rows, unknown };
 }
+const isPrefill = (r, f) => { const fi = fiche(r.ficheId); return fi.items.some(i => i.f === f && (i.prefill || i.k === 'sign')); };
 let syncing = false;
 async function syncBureau(manual) {
   if (syncing || !navigator.onLine) { if (manual) toast('Pas de réseau'); return 0; }
@@ -528,12 +541,70 @@ async function syncBureau(manual) {
       if (r.prepSig) updated++;
       r.prepSig = sig; r.updated = Date.now();
     }
+    for (const ref of B.retirees || []) {
+      const r = S.rapports.find(x => x.prepRef === ref && !x.pcRef);
+      if (r && Object.entries(r.values).every(([f, v]) => !v || (r.bureau && r.bureau[f] === v) || isPrefill(r, f)) && !Object.keys(r.photos || {}).length) { S.rapports = S.rapports.filter(x => x !== r); updated++; }
+    }
     S.settings.bureauSync = Date.now(); await saveAll();
     if (added || updated) toast(`${added ? added + ' fiche(s) préparée(s) reçue(s) du bureau' : ''}${added && updated ? ', ' : ''}${updated ? updated + ' mise(s) à jour' : ''}`, 3500);
     else if (manual) toast('Tout est à jour');
     return added + updated;
   } catch (e) { console.warn('Synchro bureau', e); if (manual) toast('Synchro impossible : ' + e.message); return 0; }
   finally { syncing = false; }
+}
+
+/* ---------- mode bureau : publier une fiche dans bureau.json (API GitHub) ---------- */
+const REPO = 'FefeJP2002/mes';
+async function gh(method, path, body, token = S.token) {
+  const res = await fetch(`https://api.github.com/repos/${REPO}/${path}`, { method, cache: 'no-store',
+    headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', ...(body ? { 'Content-Type': 'application/json' } : {}) },
+    body: body ? JSON.stringify(body) : undefined });
+  if (!res.ok) throw new Error(res.status === 401 ? 'clé invalide ou expirée' : res.status === 403 || res.status === 404 ? 'la clé n’a pas accès au dépôt' : res.status === 409 ? 'conflit, réessaie' : 'erreur ' + res.status);
+  return res.json();
+}
+const b64e = s => { const b = new TextEncoder().encode(s); let t = ''; for (let i = 0; i < b.length; i += 8192) t += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(t); };
+const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, '')), c => c.charCodeAt(0)));
+async function editBureau(fn, message) {
+  for (let essai = 0; essai < 3; essai++) {
+    const cur = await gh('GET', 'contents/bureau.json?ref=main');
+    const B = JSON.parse(b64d(cur.content)); B.chantiers = B.chantiers || []; B.fiches = B.fiches || [];
+    fn(B);
+    try { return await gh('PUT', 'contents/bureau.json', { message, sha: cur.sha, branch: 'main', content: b64e(JSON.stringify(B, null, 2) + '\n') }); }
+    catch (e) { if (!/conflit/.test(e.message) || essai === 2) throw e; }
+  }
+}
+function prepFromRapport(r) {
+  const fi = fiche(r.ficheId); const skip = new Set();
+  for (const it of fi.items) { if (it.prefill || it.k === 'sign') skip.add(it.f); if (it.k === 'check' || it.k === 'choice') (it.options || [it]).forEach(o => skip.add(o.f)); }
+  const champs = {}; for (const [f, v] of Object.entries(r.values)) if (!skip.has(f) && typeof v === 'string' && v.trim()) champs[f] = v;
+  return { champs, lignesAffichees: { ...r.rows } };
+}
+async function publishToPhones(r) {
+  if (!navigator.onLine) return toast('Pas de réseau');
+  const fi = fiche(r.ficheId), c = S.chantiers.find(x => x.id === r.chantierId);
+  if (!c.code) return toast('Indique d’abord le n° de dossier du chantier');
+  const ref = r.pcRef || 'pc-' + r.id; const { champs, lignesAffichees } = prepFromRapport(r);
+  if (!Object.keys(champs).length) return toast('Aucune valeur à publier');
+  await saveAll(); toast('Publication…', 1500);
+  try {
+    await editBureau(B => {
+      let bc = B.chantiers.find(x => norm(x.code) === norm(c.code));
+      if (!bc) B.chantiers.push(bc = { code: c.code }); bc.nom = c.nom || bc.nom; if (c.adresse) bc.adresse = c.adresse;
+      const p = { ref, chantier: c.code, type: fi.id, titre: r.titre || '', champs, lignesAffichees };
+      const i = B.fiches.findIndex(x => x.ref === ref); if (i >= 0) B.fiches[i] = p; else B.fiches.push(p);
+    }, `Bureau : ${chantierLabel(c)} – ${fi.title}${r.titre ? ' (' + r.titre + ')' : ''}`);
+    // sur ce PC, la fiche devient la fiche « bureau » (pas de doublon à la synchro)
+    r.pcRef = r.prepRef = ref; r.pcPub = Date.now(); r.bureau = { ...champs };
+    r.prepSig = JSON.stringify({ ref, chantier: c.code, type: fi.id, titre: r.titre || '', champs, lignesAffichees }); r.prepTitre = r.titre || '';
+    await saveAll(); render(); toast('Publiée : elle arrivera sur les téléphones d’ici 1 à 2 minutes', 3500);
+  } catch (e) { toast('Publication impossible : ' + e.message, 4000); }
+}
+async function unpublishFromPhones(r) {
+  if (!confirm('Retirer cette fiche des téléphones ? Elle disparaîtra des téléphones qui ne l’ont pas encore modifiée.')) return;
+  try {
+    await editBureau(B => { B.fiches = B.fiches.filter(x => x.ref !== r.pcRef); B.retirees = [...new Set([...(B.retirees || []), r.pcRef])]; }, 'Bureau : fiche retirée');
+    delete r.pcRef; delete r.pcPub; delete r.prepRef; delete r.prepSig; r.bureau = {}; await saveAll(); render(); toast('Retirée');
+  } catch (e) { toast('Impossible : ' + e.message, 4000); }
 }
 
 /* ---------- démarrage ---------- */
@@ -544,6 +615,7 @@ async function init() {
     mailText: 'Bonjour,\n\nVeuillez trouver ci-joint les fiches de mise en service pour le chantier {chantier} :\n{fiches}\n\nMeilleures salutations' }, await DB.get('settings') || {});
   S.chantiers = await DB.get('chantiers') || DEFAULT_CHANTIERS.map(parseChantier);
   S.rapports = await DB.get('rapports') || [];
+  S.token = await DB.get('ghToken') || null;
   await saveAll();
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
   window.addEventListener('online', render); window.addEventListener('offline', render);
