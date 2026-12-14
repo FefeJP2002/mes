@@ -1150,6 +1150,28 @@
         "p1_17": "300"
       },
       "lignesAffichees": {}
+    },
+    {
+      "ref": "pc-mxmwm9y19oj6x",
+      "chantier": "T26-CH0210",
+      "type": "ventil-debit",
+      "titre": "Ventilateurs - salle de bain",
+      "champs": {
+        "p1_5": "System'air",
+        "p1_6": "System'air",
+        "p1_7": " DVC 190S",
+        "p1_8": " DVC 190S",
+        "p1_9": "0.124",
+        "p1_10": "0.124",
+        "p1_11": "230",
+        "p1_12": "230",
+        "p1_13": "1.02",
+        "p1_14": "1.02",
+        "p1_15": "50",
+        "p1_16": "50",
+        "p1_17": "300"
+      },
+      "lignesAffichees": {}
     }
   ]
 }
