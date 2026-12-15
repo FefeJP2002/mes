@@ -567,7 +567,7 @@ async function sendRapports(rs, c, mode) {
     }
     const titles = rs.map(r => '- ' + fiche(r.ficheId).title + (r.titre ? ' (' + r.titre + ')' : '')).join('\n');
     const text = (S.settings.mailText || '').replace('{chantier}', chantierLabel(c)).replace('{fiches}', titles);
-    if (IS_PC && mode === 'mail') await mailPc(files, `MES ${chantierLabel(c)}`, text);
+    if (IS_PC && mode === 'mail') await (MS_CLIENT ? outlookGraphDraft : mailPc)(files, `MES ${chantierLabel(c)}`, text);
     else if (IS_PC) await saveToFolder(files, c); else await shareOrDownload(files, `MES ${chantierLabel(c)}`, text);
   } catch (e) { console.error(e); toast('Erreur : ' + e.message, 4000); }
 }
@@ -605,6 +605,42 @@ async function saveToFolder(files, c, change, retry) {
     await shareOrDownload(files);
     toast('Windows refuse l’écriture directe dans ce dossier (' + (e.name || e.message) + ') : PDF téléchargé à la place', 6000);
   }
+}
+/* PC : brouillon créé directement dans Outlook (Microsoft Graph, Mail.ReadWrite) */
+const MS_CLIENT = '', MS_TENANT = '';
+let MSAL = null;
+const loadScript = src => new Promise((ok, ko) => { const x = document.createElement('script'); x.src = src; x.onload = ok; x.onerror = () => ko(new Error('chargement ' + src)); document.head.append(x); });
+async function graphToken() {
+  if (!window.msal) await loadScript('msal-browser.min.js');
+  if (!MSAL) {
+    MSAL = new msal.PublicClientApplication({ auth: { clientId: MS_CLIENT, authority: 'https://login.microsoftonline.com/' + MS_TENANT, redirectUri: new URL('auth.html', location.href).href }, cache: { cacheLocation: 'localStorage' } });
+    await MSAL.initialize();
+  }
+  const req = { scopes: ['Mail.ReadWrite'] }, acc = MSAL.getAllAccounts()[0];
+  if (acc) try { return (await MSAL.acquireTokenSilent({ ...req, account: acc })).accessToken; } catch (e) {}
+  return (await MSAL.acquireTokenPopup(req)).accessToken;
+}
+async function outlookGraphDraft(files, subject, text) {
+  let tok;
+  try { tok = await graphToken(); } catch (e) { console.error(e); if (/cancel/i.test(e.errorCode || '')) return; toast('Connexion Microsoft impossible (' + (e.errorCode || e.message) + ') : mail classique à la place', 5000); return mailPc(files, subject, text); }
+  toast('Création du brouillon Outlook…', 2500);
+  const G = 'https://graph.microsoft.com/v1.0/me', H = { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' };
+  const j = async r => { if (!r.ok) throw new Error('Graph ' + r.status + ' ' + (await r.text()).slice(0, 200)); return r.status === 204 ? null : r.json(); };
+  const b64 = async f => { const u = new Uint8Array(await f.arrayBuffer()); let bin = ''; for (let i = 0; i < u.length; i += 0x8000) bin += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(bin); };
+  try {
+    const m = await j(await fetch(G + '/messages', { method: 'POST', headers: H, body: JSON.stringify({ subject, body: { contentType: 'Text', content: text || '' } }) }));
+    for (const f of files) {
+      if (f.size < 3e6) { await j(await fetch(`${G}/messages/${m.id}/attachments`, { method: 'POST', headers: H, body: JSON.stringify({ '@odata.type': '#microsoft.graph.fileAttachment', name: f.name, contentType: 'application/pdf', contentBytes: await b64(f) }) })); continue; }
+      const up = await j(await fetch(`${G}/messages/${m.id}/attachments/createUploadSession`, { method: 'POST', headers: H, body: JSON.stringify({ AttachmentItem: { attachmentType: 'file', name: f.name, size: f.size, contentType: 'application/pdf' } }) }));
+      const CH = 9 * 327680; // morceaux multiples de 320 Kio (~2,8 Mo)
+      for (let o = 0; o < f.size; o += CH) {
+        const end = Math.min(o + CH, f.size);
+        const r = await fetch(up.uploadUrl, { method: 'PUT', headers: { 'Content-Range': `bytes ${o}-${end - 1}/${f.size}`, 'Content-Type': 'application/octet-stream' }, body: f.slice(o, end) });
+        if (!r.ok) throw new Error('Envoi pièce jointe ' + r.status);
+      }
+    }
+    toast('Brouillon prêt dans Outlook (dossier Brouillons), PDF joint', 6000);
+  } catch (e) { console.error(e); toast('Erreur Outlook : ' + e.message + ' — mail classique à la place', 6000); return mailPc(files, subject, text); }
 }
 /* PC : télécharge le(s) PDF et ouvre un nouveau mail dans le logiciel de mail par défaut (Outlook classique) */
 async function mailPc(files, subject, text) {
