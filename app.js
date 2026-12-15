@@ -1,7 +1,7 @@
 /* MES Thermaclim – saisie des fiches de mise en service et édition des rapports PDF.
    Tout fonctionne hors ligne : données et photos dans IndexedDB, modèles PDF en cache. */
 'use strict';
-const VERSION = '1.9.1';
+const VERSION = '1.9.2';
 const DEFAULT_CHANTIERS = [
   'T26-CH0205_REPOSOIR 10 - 14B', "T26-CH0197_CLIM O'HANA", 'T26-CH0101_ARBORA B11', 'T26-CH0184_ASTERS 22',
   'T26-CH0123_SAPAY', 'T26-CH0122_MONNIAZ 121 - Jussy', 'T25-CH1209 BLANCHERIE 14-24', 'T26-CH0086_PREFAULLY 25',
@@ -165,7 +165,9 @@ function viewChantier(app) {
   function updBar() {
     bar.innerHTML = ''; const n = sel.size;
     bar.style.display = n ? 'flex' : 'none';
-    bar.append(el('button', { class: 'btn', onclick: () => sendRapports(rs.filter(r => sel.has(r.id)).flatMap(r => r.group ? groupOf(r) : [r]), c) }, IS_PC ? `Enregistrer ${n} PDF` : `Envoyer ${n} fiche${n > 1 ? 's' : ''} par mail`));
+    const pick = () => rs.filter(r => sel.has(r.id)).flatMap(r => r.group ? groupOf(r) : [r]);
+    if (IS_PC) bar.append(el('button', { class: 'btn sec', onclick: () => sendRapports(pick(), c, 'mail') }, 'Envoyer par mail'));
+    bar.append(el('button', { class: 'btn', onclick: () => sendRapports(pick(), c) }, IS_PC ? `Enregistrer ${n} PDF` : `Envoyer ${n} fiche${n > 1 ? 's' : ''} par mail`));
   }
   updBar();
 }
@@ -259,6 +261,7 @@ function viewRapport(app) {
       r.pcRef ? el('button', { class: 'btn sm del', onclick: () => unpublishFromPhones(r) }, 'Retirer des téléphones') : null)));
   app.append(el('div', { class: 'bar' },
     el('button', { class: 'btn sec', onclick: () => previewPdf(r) }, 'Aperçu PDF'),
+    IS_PC ? el('button', { class: 'btn sec', onclick: () => sendRapports(groupOf(r), c, 'mail') }, 'Envoyer par mail') : null,
     el('button', { class: 'btn', onclick: () => sendRapports(groupOf(r), c) }, IS_PC ? 'Enregistrer le PDF' : 'Envoyer par mail')));
 }
 
@@ -554,7 +557,7 @@ async function previewPdf(r) {
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   } catch (e) { console.error(e); toast('Erreur PDF : ' + e.message, 4000); }
 }
-async function sendRapports(rs, c) {
+async function sendRapports(rs, c, mode) {
   if (!rs.length) return; await saveAll(); toast('Préparation des PDF…', 1500);
   try {
     const files = [], done = new Set();
@@ -564,7 +567,8 @@ async function sendRapports(rs, c) {
     }
     const titles = rs.map(r => '- ' + fiche(r.ficheId).title + (r.titre ? ' (' + r.titre + ')' : '')).join('\n');
     const text = (S.settings.mailText || '').replace('{chantier}', chantierLabel(c)).replace('{fiches}', titles);
-    if (IS_PC) await saveToFolder(files, c); else await shareOrDownload(files, `MES ${chantierLabel(c)}`, text);
+    if (IS_PC && mode === 'mail') await outlookDraft(files, `MES ${chantierLabel(c)}`, text);
+    else if (IS_PC) await saveToFolder(files, c); else await shareOrDownload(files, `MES ${chantierLabel(c)}`, text);
   } catch (e) { console.error(e); toast('Erreur : ' + e.message, 4000); }
 }
 /* ---------- ordinateur : enregistrer directement dans le dossier du chantier ---------- */
@@ -590,6 +594,20 @@ async function saveToFolder(files, c, change) {
     const w = await (await dir.getFileHandle(name, { create: true })).createWritable(); await w.write(f); await w.close();
   }
   toast(`${files.length} PDF enregistré${files.length > 1 ? 's' : ''} dans « ${dir.name} »`, 3500);
+}
+/* Brouillon .eml (X-Unsent) : s'ouvre dans Outlook classique comme un nouveau mail, PDF déjà joints */
+async function outlookDraft(files, subject, text) {
+  const b64 = async f => { const u = new Uint8Array(await f.arrayBuffer()); let bin = ''; for (let i = 0; i < u.length; i += 0x8000) bin += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(bin).replace(/.{76}/g, '$&\r\n'); };
+  const enc = t => '=?UTF-8?B?' + btoa(unescape(encodeURIComponent(t))) + '?=';
+  const B = 'mes_' + Date.now().toString(36);
+  let m = `X-Unsent: 1\r\nTo: \r\nSubject: ${enc(subject)}\r\nMIME-Version: 1.0\r\nContent-Type: multipart/mixed; boundary="${B}"\r\n\r\n`;
+  m += `--${B}\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n${btoa(unescape(encodeURIComponent(text || ''))).replace(/.{76}/g, '$&\r\n')}\r\n`;
+  for (const f of files) m += `--${B}\r\nContent-Type: application/pdf; name="${enc(f.name)}"\r\nContent-Transfer-Encoding: base64\r\nContent-Disposition: attachment; filename="${enc(f.name)}"\r\n\r\n${await b64(f)}\r\n`;
+  m += `--${B}--\r\n`;
+  const name = subject.replace(/[\\/:*?"<>|]/g, '-') + '.eml';
+  const u = URL.createObjectURL(new Blob([m], { type: 'message/rfc822' }));
+  const a = el('a', { href: u, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+  toast('Mail prêt : ouvre le fichier .eml téléchargé, il s’ouvre dans Outlook avec le PDF joint', 5000);
 }
 async function shareOrDownload(files, title, text) {
   if (IS_PC) { for (const f of files) { const u = URL.createObjectURL(f); const a = el('a', { href: u, download: f.name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000); } return toast('Fichier(s) téléchargé(s)'); }
