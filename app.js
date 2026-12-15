@@ -1,7 +1,7 @@
 /* MES Thermaclim – saisie des fiches de mise en service et édition des rapports PDF.
    Tout fonctionne hors ligne : données et photos dans IndexedDB, modèles PDF en cache. */
 'use strict';
-const VERSION = '1.9.5';
+const VERSION = '1.9.6';
 const DEFAULT_CHANTIERS = [
   'T26-CH0205_REPOSOIR 10 - 14B', "T26-CH0197_CLIM O'HANA", 'T26-CH0101_ARBORA B11', 'T26-CH0184_ASTERS 22',
   'T26-CH0123_SAPAY', 'T26-CH0122_MONNIAZ 121 - Jussy', 'T25-CH1209 BLANCHERIE 14-24', 'T26-CH0086_PREFAULLY 25',
@@ -567,7 +567,7 @@ async function sendRapports(rs, c, mode) {
     }
     const titles = rs.map(r => '- ' + fiche(r.ficheId).title + (r.titre ? ' (' + r.titre + ')' : '')).join('\n');
     const text = (S.settings.mailText || '').replace('{chantier}', chantierLabel(c)).replace('{fiches}', titles);
-    if (IS_PC && mode === 'mail') await outlookDraft(files, `MES ${chantierLabel(c)}`, text);
+    if (IS_PC && mode === 'mail') await mailPc(files, `MES ${chantierLabel(c)}`, text);
     else if (IS_PC) await saveToFolder(files, c); else await shareOrDownload(files, `MES ${chantierLabel(c)}`, text);
   } catch (e) { console.error(e); toast('Erreur : ' + e.message, 4000); }
 }
@@ -605,6 +605,12 @@ async function saveToFolder(files, c, change, retry) {
     await shareOrDownload(files);
     toast('Windows refuse l’écriture directe dans ce dossier (' + (e.name || e.message) + ') : PDF téléchargé à la place', 6000);
   }
+}
+/* PC : télécharge le(s) PDF et ouvre un nouveau mail dans le logiciel de mail par défaut (Outlook classique) */
+async function mailPc(files, subject, text) {
+  for (const f of files) { const u = URL.createObjectURL(f); const a = el('a', { href: u, download: f.name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }
+  setTimeout(() => { location.href = 'mailto:?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent((text || '').slice(0, 1500)); }, 600);
+  toast('Outlook s’ouvre : glisse le PDF téléchargé dans le mail', 6000);
 }
 /* Brouillon .eml (X-Unsent) : s'ouvre dans Outlook classique comme un nouveau mail, PDF déjà joints */
 async function outlookDraft(files, subject, text) {
