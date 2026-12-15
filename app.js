@@ -1,7 +1,7 @@
 /* MES Thermaclim – saisie des fiches de mise en service et édition des rapports PDF.
    Tout fonctionne hors ligne : données et photos dans IndexedDB, modèles PDF en cache. */
 'use strict';
-const VERSION = '1.9.3';
+const VERSION = '1.9.4';
 const DEFAULT_CHANTIERS = [
   'T26-CH0205_REPOSOIR 10 - 14B', "T26-CH0197_CLIM O'HANA", 'T26-CH0101_ARBORA B11', 'T26-CH0184_ASTERS 22',
   'T26-CH0123_SAPAY', 'T26-CH0122_MONNIAZ 121 - Jussy', 'T25-CH1209 BLANCHERIE 14-24', 'T26-CH0086_PREFAULLY 25',
@@ -584,16 +584,25 @@ async function chantierDir(c, change) {
   }
   return h;
 }
-async function saveToFolder(files, c, change) {
+async function saveToFolder(files, c, change, retry) {
   let dir;
-  try { dir = await chantierDir(c, change); } catch (e) { if (e.name === 'AbortError') return; throw e; }
+  try { dir = await chantierDir(c, change); } catch (e) { if (e.name === 'AbortError') return; dir = null; }
   if (!dir) return shareOrDownload(files);
-  for (const f of files) {
-    let name = f.name, k = 2;
-    while (true) { try { await dir.getFileHandle(name); name = f.name.replace(/\.pdf$/, ` (${k++}).pdf`); } catch (e) { break; } }
-    const w = await (await dir.getFileHandle(name, { create: true })).createWritable(); await w.write(f); await w.close();
+  try {
+    for (const f of files) {
+      const base = f.name.replace(/[\\/:*?"<>|]/g, '-');
+      let name = base, k = 2;
+      while (true) { try { await dir.getFileHandle(name); name = base.replace(/\.pdf$/, ` (${k++}).pdf`); } catch (e) { break; } }
+      const w = await (await dir.getFileHandle(name, { create: true })).createWritable(); await w.write(f); await w.close();
+    }
+    toast(`${files.length} PDF enregistré${files.length > 1 ? 's' : ''} dans « ${dir.name} »`, 3500);
+  } catch (e) {
+    console.error(e);
+    await DB.del('dir:' + c.id); delete c.dirName; saveSoon();
+    if (!retry) { toast('Ce dossier n’est plus accessible, choisis-le à nouveau', 3500); return saveToFolder(files, c, true, true); }
+    await shareOrDownload(files);
+    toast('Impossible d’écrire dans ce dossier : PDF mis dans Téléchargements', 5000);
   }
-  toast(`${files.length} PDF enregistré${files.length > 1 ? 's' : ''} dans « ${dir.name} »`, 3500);
 }
 /* Brouillon .eml (X-Unsent) : s'ouvre dans Outlook classique comme un nouveau mail, PDF déjà joints */
 async function outlookDraft(files, subject, text) {
