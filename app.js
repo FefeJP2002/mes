@@ -1,7 +1,7 @@
 /* MES Thermaclim – saisie des fiches de mise en service et édition des rapports PDF.
    Tout fonctionne hors ligne : données et photos dans IndexedDB, modèles PDF en cache. */
 'use strict';
-const VERSION = '1.9.4';
+const VERSION = '1.9.5';
 const DEFAULT_CHANTIERS = [
   'T26-CH0205_REPOSOIR 10 - 14B', "T26-CH0197_CLIM O'HANA", 'T26-CH0101_ARBORA B11', 'T26-CH0184_ASTERS 22',
   'T26-CH0123_SAPAY', 'T26-CH0122_MONNIAZ 121 - Jussy', 'T25-CH1209 BLANCHERIE 14-24', 'T26-CH0086_PREFAULLY 25',
@@ -157,8 +157,8 @@ function viewChantier(app) {
   }
   m.append(el('button', { class: 'btn wide', onclick: () => go({ name: 'newfiche', id: c.id }) }, '+ Nouvelle fiche'));
   if (S.view.sel.size === 0 && rs.length) m.append(el('p', { class: 'mu', style: 'text-align:center' }, IS_PC ? 'Coche plusieurs fiches pour les enregistrer d’un coup.' : 'Coche plusieurs fiches pour les envoyer dans un seul mail.'));
-  if (IS_PC && window.showDirectoryPicker) m.append(el('p', { class: 'mu', style: 'text-align:center' }, c.dirName ? `PDF enregistrés dans le dossier « ${c.dirName} » · ` : 'Les PDF seront enregistrés dans le dossier que tu choisiras · ',
-    el('a', { href: '#', onclick: async e => { e.preventDefault(); try { await chantierDir(c, true); render(); } catch (x) {} } }, c.dirName ? 'changer' : 'choisir maintenant')));
+  if (IS_PC && window.showDirectoryPicker) m.append(el('p', { class: 'mu', style: 'text-align:center' }, S.settings.noFolder ? 'PDF téléchargés (Edge : réglage « Demander où enregistrer ») · ' : c.dirName ? `PDF enregistrés dans le dossier « ${c.dirName} » · ` : 'Les PDF seront enregistrés dans le dossier que tu choisiras · ',
+    el('a', { href: '#', onclick: async e => { e.preventDefault(); try { await chantierDir(c, true); S.settings.noFolder = false; saveSoon(); render(); } catch (x) {} } }, c.dirName ? 'changer' : 'choisir maintenant')));
   m.append(el('div', { style: 'height:20px' }), el('button', { class: 'btn del wide', onclick: () => { if (confirm('Supprimer ce chantier et toutes ses fiches ?')) { rs.forEach(delRapportPhotos); S.rapports = S.rapports.filter(r => r.chantierId !== c.id); S.chantiers = S.chantiers.filter(x => x !== c); saveAll(); go({ name: 'home' }); } } }, 'Supprimer le chantier'));
   app.append(m);
   const bar = el('div', { class: 'bar' }); app.append(bar);
@@ -585,6 +585,7 @@ async function chantierDir(c, change) {
   return h;
 }
 async function saveToFolder(files, c, change, retry) {
+  if (S.settings.noFolder && !change) return shareOrDownload(files);
   let dir;
   try { dir = await chantierDir(c, change); } catch (e) { if (e.name === 'AbortError') return; dir = null; }
   if (!dir) return shareOrDownload(files);
@@ -600,8 +601,9 @@ async function saveToFolder(files, c, change, retry) {
     console.error(e);
     await DB.del('dir:' + c.id); delete c.dirName; saveSoon();
     if (!retry) { toast('Ce dossier n’est plus accessible, choisis-le à nouveau', 3500); return saveToFolder(files, c, true, true); }
+    S.settings.noFolder = true; saveSoon();
     await shareOrDownload(files);
-    toast('Impossible d’écrire dans ce dossier : PDF mis dans Téléchargements', 5000);
+    toast('Windows refuse l’écriture directe dans ce dossier (' + (e.name || e.message) + ') : PDF téléchargé à la place', 6000);
   }
 }
 /* Brouillon .eml (X-Unsent) : s'ouvre dans Outlook classique comme un nouveau mail, PDF déjà joints */
