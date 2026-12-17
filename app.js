@@ -1,7 +1,7 @@
 /* MES Thermaclim – saisie des fiches de mise en service et édition des rapports PDF.
    Tout fonctionne hors ligne : données et photos dans IndexedDB, modèles PDF en cache. */
 'use strict';
-const VERSION = '1.9.6';
+const VERSION = '1.10.0';
 const DEFAULT_CHANTIERS = [
   'T26-CH0205_REPOSOIR 10 - 14B', "T26-CH0197_CLIM O'HANA", 'T26-CH0101_ARBORA B11', 'T26-CH0184_ASTERS 22',
   'T26-CH0123_SAPAY', 'T26-CH0122_MONNIAZ 121 - Jussy', 'T25-CH1209 BLANCHERIE 14-24', 'T26-CH0086_PREFAULLY 25',
@@ -206,7 +206,7 @@ function viewRapport(app) {
   const input = (it) => {
     const bur = r.bureau && it.f in r.bureau;
     const attrs = { value: r.values[it.f] || '', class: bur ? 'bur' : null, oninput: e => { r.values[it.f] = e.target.value; touch(); } };
-    const inp = it.multi ? el('textarea', attrs) : el('input', Object.assign(attrs, { inputmode: /\((bar|kW|W|V|A|Hz|Pa|%|l\/h|m3\/h|mCE|kPa|Kpa)\)|°C|Nombre|DN|Débit|Pression|Puissance|Tension|Intensité|Volume|Qté/i.test(it.label) && !/Type|Marque|Vérification/.test(it.label) ? 'decimal' : null }));
+    const inp = it.multi ? el('textarea', attrs) : el('input', Object.assign(attrs, { inputmode: /\((bar|kW|W|V|A|Hz|Pa|%|l\/h|m3\/h|m³\/h|mCE|kPa|Kpa|min|s)\)|°C|Nombre|DN|Débit|Pression|Puissance|Tension|Intensité|Volume|Qté/i.test(it.label) && !/Type|Marque|Vérification/.test(it.label) ? 'decimal' : null }));
     return inp;
   };
   let card = null; const flush = () => { if (card) { m.append(card); card = null; } };
@@ -235,14 +235,14 @@ function viewRapport(app) {
       m.append(el('h2', {}, fixed ? 'Mesures' : `Mesures (${n}/${max} lignes)`));
       for (let j = 0; j < n; j++) {
         const cells = it.cells[j];
-        const title = fixed ? it.rowLabels[j] : `Ligne ${j + 1}`;
+        const title = fixed ? it.rowLabels[j] : `${it.rowName || 'Ligne'} ${j + 1}`;
         const rc = el('div', { class: 'card mrow' }, el('div', { class: 'hd' }, el('b', {}, title)));
         const g = el('div', { class: it.cols.length === 2 ? 'grid2' : '' });
-        cells.forEach((f, k) => g.append(el('label', { class: 'f' }, el('span', {}, it.cols[k] || `Col. ${k + 1}`), input({ f, label: (it.cols[k] || '') + ' ' + (fixed ? it.rowLabels[j] : '') }))));
+        cells.forEach((f, k) => (it.numCol && k === 0) || g.append(el('label', { class: 'f' }, el('span', {}, it.cols[k] || `Col. ${k + 1}`), input({ f, label: (it.cols[k] || '') + ' ' + (fixed ? it.rowLabels[j] : '') }))));
         rc.append(g, photoBlock(r, `t${idx}:r${j}`, touch));
         m.append(rc);
       }
-      if (!fixed && n < max) m.append(el('button', { class: 'btn sec wide', style: 'margin-bottom:10px', onclick: () => { r.rows[idx] = n + 1; touch(); render(); } }, '+ Ajouter une ligne'));
+      if (!fixed && n < max) m.append(el('button', { class: 'btn sec wide', style: 'margin-bottom:10px', onclick: () => { r.rows[idx] = n + 1; touch(); render(); } }, it.rowName ? '+ Ajouter une ' + it.rowName.toLowerCase() : '+ Ajouter une ligne'));
       if (!fixed && n > 1) m.append(el('button', { class: 'btn sm del', style: 'margin-bottom:14px', onclick: () => { const last = it.cells[n - 1]; if (last.some(f => r.values[f]) && !confirm('Effacer la dernière ligne ?')) return; last.forEach(f => delete r.values[f]); r.rows[idx] = n - 1; touch(); render(); } }, 'Retirer la dernière ligne'));
     }
   });
@@ -448,7 +448,13 @@ function importBackup() {
 
 /* ---------- génération PDF ---------- */
 const tplCache = {};
-async function template(fi) { return tplCache[fi.id] || (tplCache[fi.id] = await (await fetch(fi.file)).arrayBuffer()); }
+/* fileRows : un modèle PDF par nombre de lignes du tableau ({n}), pour que le PDF n'ait que les lignes saisies */
+function templateFile(fi, r) {
+  if (!fi.fileRows || !r) return fi.file;
+  const ti = fi.items.findIndex(i => i.k === 'table');
+  return fi.fileRows.replace('{n}', Math.min(fi.items[ti].cells.length, Math.max(1, r.rows[ti] || 1)));
+}
+async function template(fi, r) { const u = templateFile(fi, r); return tplCache[u] || (tplCache[u] = await (await fetch(u)).arrayBuffer()); }
 function sanitizer(font) {
   const ok = new Set(font.getCharacterSet());
   const map = { '≤': '<=', '≥': '>=', '≈': '~', '³': '3', ' ': ' ', ' ': ' ', ' ': ' ', '…': '...' };
@@ -457,7 +463,10 @@ function sanitizer(font) {
 async function buildPdf(r) {
   const { PDFDocument, StandardFonts, PDFName, rgb } = PDFLib;
   const fi = fiche(r.ficheId); const c = S.chantiers.find(x => x.id === r.chantierId);
-  const doc = await PDFDocument.load(await template(fi));
+  const doc = await PDFDocument.load(await template(fi, r));
+  // numérotation automatique des lignes (numCol : 1re colonne = 1, 2, 3…)
+  const vals = Object.assign({}, r.values);
+  fi.items.forEach((it, i) => { if (it.k === 'table' && it.numCol) for (let j = 0; j < Math.min(it.cells.length, r.rows[i] || 1); j++) vals[it.cells[j][0]] = String(j + 1); });
   const font = await doc.embedFont(StandardFonts.Helvetica); const bold = await doc.embedFont(StandardFonts.HelveticaBold);
   const clean = sanitizer(font); const form = doc.getForm(); const pages = doc.getPages();
   const sigItems = fi.items.filter(i => i.k === 'sign');
@@ -472,7 +481,7 @@ async function buildPdf(r) {
     if (!(fld instanceof PDFLib.PDFTextField)) continue;
     for (const w of fld.acroField.getWidgets()) w.dict.delete(PDFName.of('MK'));
     const isSign = sigItems.some(s => s.f === name);
-    const text = isSign ? '' : clean(r.values[name] || '');
+    const text = isSign ? '' : clean(vals[name] || '');
     const w0 = fld.acroField.getWidgets()[0].getRectangle();
     if (multi.has(name)) { fld.enableMultiline(); fld.setFontSize(9); }
     else {
@@ -543,7 +552,7 @@ function pageOfWidget(doc, w) {
 function photoCaption(fi, r, key) {
   if (key.startsWith('f:')) { const it = fi.items.find(i => i.f === key.slice(2)); return 'Photo – ' + (it ? it.label : key) + (r.values[key.slice(2)] ? ' : ' + r.values[key.slice(2)] : ''); }
   const m = key.match(/^t(\d+):r(\d+)$/); const it = fi.items[+m[1]]; const j = +m[2];
-  const lab = it.rowLabels ? it.rowLabels[j] : (r.values[it.cells[j][0]] || `Ligne ${j + 1}`);
+  const lab = it.rowLabels ? it.rowLabels[j] : it.numCol ? `${it.rowName || 'Ligne'} ${j + 1}${r.values[it.cells[j][1]] ? ' – ' + r.values[it.cells[j][1]] : ''}` : (r.values[it.cells[j][0]] || `Ligne ${j + 1}`);
   return 'Photo – ' + lab;
 }
 const fileName = (r) => { const fi = fiche(r.ficheId); const c = S.chantiers.find(x => x.id === r.chantierId);
