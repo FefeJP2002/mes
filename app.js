@@ -1,7 +1,7 @@
 /* MES Thermaclim – saisie des fiches de mise en service et édition des rapports PDF.
    Tout fonctionne hors ligne : données et photos dans IndexedDB, modèles PDF en cache. */
 'use strict';
-const VERSION = '1.10.0';
+const VERSION = '1.10.1';
 const DEFAULT_CHANTIERS = [
   'T26-CH0205_REPOSOIR 10 - 14B', "T26-CH0197_CLIM O'HANA", 'T26-CH0101_ARBORA B11', 'T26-CH0184_ASTERS 22',
   'T26-CH0123_SAPAY', 'T26-CH0122_MONNIAZ 121 - Jussy', 'T25-CH1209 BLANCHERIE 14-24', 'T26-CH0086_PREFAULLY 25',
@@ -177,7 +177,7 @@ function viewNewFiche(app) {
   app.append(header('Nouvelle fiche', el('button', { onclick: () => go({ name: 'chantier', id: c.id }) }, '‹')));
   const m = el('main', { class: 'list' });
   const groups = [['Hydraulique', ['mise-en-eau-pression', 'mise-en-eau-rincage', 'circulateurs', 'vase', 'vanne-equilibrage', 'equilibrage-collecteurs', 'filtre', 'echangeurs', 'solaire', 'protocole-chape']],
-    ['Ventilation', ['ventil-debit', 'ventil-bouche', 'ventil-reglage']], ['Attestations', ['attest-isolation', 'attest-ventilation', 'attest-chauffage', 'attest-etancheite', 'attest-cheminee']], ['Chauffage', ['air-chaudiere']]];
+    ['Ventilation', ['ventil-debit', 'ventil-bouche', 'ventil-reglage', 'turbinettes']], ['Attestations', ['attest-isolation', 'attest-ventilation', 'attest-chauffage', 'attest-etancheite', 'attest-cheminee']], ['Chauffage', ['air-chaudiere']]];
   for (const [g, ids] of groups) {
     m.append(el('h2', {}, g));
     for (const id of ids) { const fi = fiche(id); if (!fi) continue;
